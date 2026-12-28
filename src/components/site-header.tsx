@@ -22,17 +22,17 @@ export function SiteHeader({ searchEntries }: { searchEntries: SearchEntry[] }) 
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 h-[var(--header-height)] w-full border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)]/95 backdrop-blur">
+    <header className="sticky top-0 z-40 h-[var(--header-height)] w-full border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-void)]/85 backdrop-blur-md">
       <div className="flex h-full w-full items-center justify-between gap-4 px-4 sm:px-5 lg:px-6">
         <div className="flex min-w-0 items-center gap-6">
           <Link
             href="/"
             className="flex shrink-0 items-center gap-2.5 text-[var(--color-text-primary)]"
           >
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--color-accent-border)] bg-[var(--color-accent-subtle)] text-[var(--color-accent-text)]">
-              <Leaf className="h-4 w-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--color-accent-solid)] text-[var(--color-text-on-accent)]">
+              <Leaf className="h-4 w-4 shrink-0" strokeWidth={2.1} aria-hidden="true" />
             </span>
-            <span className="text-sm font-semibold tracking-tight whitespace-nowrap">
+            <span className="font-display text-sm font-semibold tracking-[-0.015em] whitespace-nowrap">
               Platform Guide
             </span>
           </Link>

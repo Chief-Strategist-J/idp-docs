@@ -1,8 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Menu, Search, X } from "lucide-react";
+import {
+  Activity,
+  ChevronDown,
+  Compass,
+  Menu,
+  Network,
+  Rocket,
+  Search,
+  Server,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import type { NavGroup } from "@/lib/docs";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +21,15 @@ interface DocsSidebarProps {
   groups: NavGroup[];
   currentSlug: string;
 }
+
+const GROUP_ICONS: Record<string, typeof Compass> = {
+  "Start here": Compass,
+  "Releasing updates": Rocket,
+  "Traffic & connections": Network,
+  "Hosting & capacity": Server,
+  "Safety & access": ShieldCheck,
+  "Health, recovery & cost": Activity,
+};
 
 export function DocsSidebar({ groups, currentSlug }: DocsSidebarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -31,7 +51,7 @@ export function DocsSidebar({ groups, currentSlug }: DocsSidebarProps) {
   }, [groups, filter]);
 
   const navContent = (
-    <div className="space-y-5 pb-8">
+    <div className="space-y-5 pb-10">
       <div className="relative">
         <label htmlFor="sidebar-topic-filter" className="sr-only">
           Filter topics in sidebar
@@ -47,7 +67,7 @@ export function DocsSidebar({ groups, currentSlug }: DocsSidebarProps) {
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Filter topics…"
-          className="h-8 w-full rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] ps-8 pe-3 text-base text-[var(--color-text-primary)] placeholder:text-[var(--color-text-tertiary)] focus:border-[var(--color-accent-solid)] sm:text-xs"
+          className="h-8 w-full rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] ps-8 pe-3 text-base text-[var(--color-text-primary)] placeholder:text-[var(--color-text-tertiary)] focus:border-[var(--color-border-strong)] focus:outline-none sm:text-xs"
         />
       </div>
 
@@ -71,7 +91,6 @@ export function DocsSidebar({ groups, currentSlug }: DocsSidebarProps) {
 
   return (
     <>
-      {/* Mobile drawer trigger */}
       <div className="mb-2 flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-3 lg:hidden">
         <span className="text-sm font-medium text-[var(--color-text-secondary)]">
           Browse guide
@@ -100,11 +119,10 @@ export function DocsSidebar({ groups, currentSlug }: DocsSidebarProps) {
         </nav>
       )}
 
-      {/* Desktop sticky sidebar */}
       <aside className="hidden lg:block">
         <nav
           aria-label="Documentation navigation"
-          className="sticky top-[calc(var(--header-height)+1.5rem)] max-h-[calc(100dvh-var(--header-height)-3rem)] overflow-y-auto overscroll-contain pe-3"
+          className="sticky top-[calc(var(--header-height)+1.5rem)] max-h-[calc(100dvh-var(--header-height)-3rem)] overflow-y-auto overscroll-contain pe-4"
         >
           {navContent}
         </nav>
@@ -124,80 +142,88 @@ function SidebarGroup({
   forceOpen: boolean;
   onNavigate: () => void;
 }) {
-  const hasActive = group.items.some((item) => {
-    if (item.slug === currentSlug) return true;
-    if (item.slug.startsWith("features/") && currentSlug.startsWith("features/")) {
-      return item.slug.split("/")[1] === currentSlug.split("/")[1];
-    }
-    return false;
-  });
+  const activeRef = useRef<HTMLAnchorElement>(null);
+  const hasActive = group.items.some((item) => item.slug === currentSlug);
+  const isOverview = group.title === "Start here";
+  const Icon = GROUP_ICONS[group.title] ?? Compass;
 
-  const [open, setOpen] = useState(
-    hasActive ||
-      group.title === "Start here" ||
-      group.title === "Releasing updates" ||
-      group.title === "Safety & access"
-  );
+  // Enterprise standard: expand ONLY "Start here" + the group containing the active page.
+  const [open, setOpen] = useState(isOverview || hasActive);
+
+  useEffect(() => {
+    if (hasActive) {
+      setOpen(true);
+      requestAnimationFrame(() => {
+        activeRef.current?.scrollIntoView({ block: "nearest" });
+      });
+    }
+  }, [hasActive, currentSlug]);
 
   const isExpanded = forceOpen || open;
 
   return (
-    <div>
+    <div className={isOverview ? "border-b border-[var(--color-border-subtle)] pb-4" : ""}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={isExpanded}
-        className="flex w-full items-center justify-between gap-2 py-1 text-start text-xs font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-accent-text)]"
+        className="flex w-full items-center justify-between gap-2 py-1 text-start text-xs font-medium text-[var(--color-text-primary)] hover:text-[var(--color-accent-text)]"
       >
-        <span>{group.title}</span>
-        <ChevronDown
-          className={cn(
-            "h-3.5 w-3.5 shrink-0 text-[var(--color-text-tertiary)] motion-stage",
-            isExpanded ? "rotate-0" : "-rotate-90"
+        <span className="flex min-w-0 items-center gap-2">
+          <Icon
+            className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-tertiary)]"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <span className="truncate">{group.title}</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1.5">
+          {!isExpanded && (
+            <span className="font-mono text-[11px] tabular-nums text-[var(--color-text-tertiary)]">
+              {group.items.length}
+            </span>
           )}
-          strokeWidth={1.75}
-          aria-hidden="true"
-        />
+          <ChevronDown
+            className={cn(
+              "h-3.5 w-3.5 shrink-0 text-[var(--color-text-tertiary)] motion-stage",
+              isExpanded ? "rotate-0" : "-rotate-90"
+            )}
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+        </span>
       </button>
 
       {isExpanded && (
-        <ul className="mt-1.5 space-y-0.5 border-s border-[var(--color-border-subtle)] ps-2.5">
+        <ul className="mt-1.5 space-y-0.5 border-s border-[var(--color-border-subtle)] ms-1.5 ps-3">
           {group.items.map((item, idx) => {
-            const isExact = item.slug === currentSlug;
-            const isModuleMatch =
-              item.slug.startsWith("features/") &&
-              currentSlug.startsWith("features/") &&
-              item.slug.split("/")[1] === currentSlug.split("/")[1];
-            const active = isExact || isModuleMatch;
-            const isOrderedGuide = group.title === "Start here";
-
+            const active = item.slug === currentSlug;
             return (
               <li key={item.slug}>
                 <Link
+                  ref={active ? activeRef : undefined}
                   href={`/docs/${item.slug}`}
                   onClick={onNavigate}
-                  aria-current={isExact ? "page" : undefined}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex items-baseline justify-between gap-2 rounded-md py-1.5 pe-2 ps-2.5 text-[13px] leading-snug motion-stage",
+                    "relative flex items-baseline gap-2 rounded-md py-1.5 pe-2 ps-2 text-[13px] leading-snug motion-stage",
                     active
-                      ? "bg-[var(--color-accent-subtle)] font-medium text-[var(--color-accent-text)]"
-                      : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-inset)] hover:text-[var(--color-text-primary)]"
+                      ? "bg-[var(--color-bg-inset)] font-medium text-[var(--color-accent-text)]"
+                      : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-surface)] hover:text-[var(--color-text-primary)]"
                   )}
                 >
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute top-1.5 bottom-1.5 -left-[11px] w-[2px] rounded-full bg-[var(--color-accent-solid)]"
+                      className="absolute top-1.5 bottom-1.5 -left-[13px] w-[2px] rounded-full bg-[var(--color-accent-text)]"
                     />
                   )}
-                  <span className="flex min-w-0 items-baseline gap-2">
-                    {isOrderedGuide && (
-                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--color-accent-text)]">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                    )}
-                    <span className="min-w-0 truncate">{item.title}</span>
-                  </span>
+                  {isOverview && (
+                    <span className="shrink-0 font-mono text-[10px] tabular-nums text-[var(--color-text-tertiary)]">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                  )}
+                  <span className="min-w-0 truncate">{item.title}</span>
                 </Link>
               </li>
             );

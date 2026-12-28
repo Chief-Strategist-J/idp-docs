@@ -1,50 +1,55 @@
 @import "tailwindcss";
 
-/* Dark + Green ONLY design system — disciplined emerald architectural palette. */
+/* Enterprise Obsidian + Quarantined Emerald design system.
+ * Precedent: Supabase Docs, Linear, Vercel Geist, Stripe Docs.
+ * ~95% pure achromatic obsidian neutrals; emerald strictly for #3ecf8e ink and #006239 button plates. */
 :root {
-  --header-height: 3.75rem;
+  --header-height: 3.5rem;
 
-  /* Core obsidian-forest surfaces */
-  --color-bg-canvas: #090e0c;
-  --color-bg-surface: #0e1613;
-  --color-bg-inset: #131f1a;
-  --color-bg-elevated: #14221c;
-  --color-bg-code: #0b120f;
+  /* Pure neutral obsidian elevation ladder (zero muddy green tint) */
+  --color-bg-void: #08090a;
+  --color-bg-canvas: #0c0d0e;
+  --color-bg-surface: #121315;
+  --color-bg-inset: #191a1d;
+  --color-bg-elevated: #141517;
+  --color-bg-code: #08090a;
 
-  /* High-contrast readable inks */
-  --color-text-primary: #e8f1ec;
-  --color-text-secondary: #a1b8ad;
-  --color-text-tertiary: #738f82;
-  --color-text-on-accent: #052016;
+  /* Halation-free neutral inks */
+  --color-text-primary: #f4f5f6;
+  --color-text-body: #c9ced6;
+  --color-text-secondary: #9298a3;
+  --color-text-tertiary: #6e737c;
+  --color-text-on-accent: #ffffff;
 
-  /* Structural moss-slate borders */
-  --color-border-subtle: #1d2f27;
-  --color-border-strong: #2b453a;
-  --color-border-frame: #243b31;
+  /* Hairline alpha borders */
+  --color-border-subtle: rgba(255, 255, 255, 0.07);
+  --color-border-strong: rgba(255, 255, 255, 0.14);
+  --color-border-frame: rgba(255, 255, 255, 0.09);
 
-  /* Refined emerald green accent ramp (single brand hue) */
-  --color-accent-solid: #10b981;
-  --color-accent-hover: #34d399;
-  --color-accent-subtle: rgba(16, 185, 129, 0.12);
-  --color-accent-border: rgba(52, 211, 153, 0.34);
-  --color-accent-text: #4ade80;
+  /* Hard split: deep #006239 plate (7.48:1 white contrast) vs bright #3ecf8e ink */
+  --color-accent-solid: #006239;
+  --color-accent-hover: #007645;
+  --color-accent-plate-border: rgba(62, 207, 142, 0.35);
+  --color-accent-subtle: rgba(62, 207, 142, 0.08);
+  --color-accent-border: rgba(62, 207, 142, 0.22);
+  --color-accent-text: #3ecf8e;
 
-  /* Status tokens (green-forward + distinguishable amber for partial work) */
-  --color-status-ready-bg: rgba(16, 185, 129, 0.13);
-  --color-status-ready-border: rgba(52, 211, 153, 0.35);
-  --color-status-ready-text: #6ee7b7;
+  /* Semantic status hues strictly distinct from brand chrome */
+  --color-status-ready-bg: rgba(62, 207, 142, 0.08);
+  --color-status-ready-border: rgba(62, 207, 142, 0.22);
+  --color-status-ready-text: #56d49b;
 
-  --color-status-partial-bg: rgba(245, 158, 11, 0.12);
-  --color-status-partial-border: rgba(251, 191, 36, 0.34);
-  --color-status-partial-text: #fcd34d;
+  --color-status-partial-bg: rgba(245, 158, 11, 0.09);
+  --color-status-partial-border: rgba(245, 158, 11, 0.24);
+  --color-status-partial-text: #fbbf24;
 
-  --color-status-active-bg: rgba(34, 197, 94, 0.12);
-  --color-status-active-border: rgba(74, 222, 128, 0.34);
-  --color-status-active-text: #86efac;
+  --color-status-active-bg: rgba(96, 165, 250, 0.09);
+  --color-status-active-border: rgba(96, 165, 250, 0.24);
+  --color-status-active-text: #93c5fd;
 
-  --color-focus-ring: #34d399;
-  --color-grid-dot: rgba(74, 222, 128, 0.08);
-  --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--color-border-strong);
+  --color-focus-ring: #3ecf8e;
+  --color-grid-dot: rgba(255, 255, 255, 0.03);
+  --shadow-overlay: 0 28px 64px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 @theme inline {
@@ -57,16 +62,17 @@ html {
   color-scheme: dark;
   scroll-padding-block-start: calc(var(--header-height) + 1.5rem);
   overflow-x: clip;
-  scrollbar-color: #2b453a #090e0c;
+  scrollbar-color: rgba(255, 255, 255, 0.16) #0c0d0e;
   scrollbar-width: thin;
 }
 
 body {
   background-color: var(--color-bg-canvas);
-  color: var(--color-text-primary);
+  color: var(--color-text-body);
   font-family: var(--font-sans);
-  font-feature-settings: "cv02", "cv03", "cv04";
-  line-height: 1.65;
+  font-feature-settings: "cv01", "ss03";
+  font-size: 0.96875rem;
+  line-height: 1.62;
   overflow-x: clip;
 }
 
@@ -75,17 +81,22 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display);
+  color: var(--color-text-primary);
 }
 
-/* Themed selection & caret from the dark-emerald palette */
+/* Prevent utility display classes from ever forcing closed <dialog> elements open. */
+dialog:not([open]) {
+  display: none;
+}
+
 ::selection {
-  background-color: rgba(16, 185, 129, 0.28);
-  color: #f0fdf4;
+  background-color: rgba(62, 207, 142, 0.24);
+  color: #f4f5f6;
 }
 
 input,
 textarea {
-  caret-color: var(--color-accent-solid);
+  caret-color: var(--color-accent-text);
 }
 
 :focus-visible {
@@ -95,43 +106,16 @@ textarea {
 
 .schematic-grid {
   background-image: radial-gradient(var(--color-grid-dot) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-size: 24px 24px;
 }
 
-.frame-corner {
-  position: relative;
-}
-
-.frame-corner::before,
-.frame-corner::after {
-  content: "";
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  pointer-events: none;
-}
-
-.frame-corner-tl::before {
-  top: -1px;
-  left: -1px;
-  border-top: 1.5px solid var(--color-accent-solid);
-  border-left: 1.5px solid var(--color-accent-solid);
-}
-
-.frame-corner-tl::after {
-  bottom: -1px;
-  right: -1px;
-  border-bottom: 1.5px solid var(--color-accent-solid);
-  border-right: 1.5px solid var(--color-accent-solid);
-}
-
-/* Reading prose — fuller readable width without wasting horizontal space */
+/* Editorial prose — 68ch measure, 3-weight cap (400/500/600), horizontal-rule tables */
 .idp-prose {
   max-width: none;
   width: 100%;
-  color: var(--color-text-primary);
-  font-size: 1.03125rem;
-  line-height: 1.72;
+  color: var(--color-text-body);
+  font-size: 0.96875rem;
+  line-height: 1.65;
   overflow-wrap: break-word;
 }
 
@@ -139,51 +123,51 @@ textarea {
 .idp-prose ul,
 .idp-prose ol,
 .idp-prose blockquote {
-  max-width: 78ch;
+  max-width: 70ch;
 }
 
 .idp-prose > * + * {
-  margin-block-start: 1.2em;
+  margin-block-start: 1.15em;
 }
 
 .idp-prose h1 {
   font-family: var(--font-display);
-  font-size: 2.35rem;
+  font-size: 2.15rem;
   font-weight: 600;
-  line-height: 1.12;
+  line-height: 1.15;
   letter-spacing: -0.028em;
   text-wrap: balance;
   margin-block-start: 0;
-  margin-block-end: 0.85rem;
+  margin-block-end: 0.7rem;
   color: var(--color-text-primary);
 }
 
 .idp-prose h2 {
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: 1.45rem;
   font-weight: 600;
-  line-height: 1.22;
+  line-height: 1.25;
   letter-spacing: -0.02em;
   text-wrap: balance;
-  margin-block-start: 2.5rem;
-  padding-block-end: 0.45rem;
+  margin-block-start: 2.75rem;
+  padding-block-end: 0.5rem;
   border-block-end: 1px solid var(--color-border-subtle);
   color: var(--color-text-primary);
 }
 
 .idp-prose h3 {
   font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 600;
-  line-height: 1.28;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.32;
   letter-spacing: -0.012em;
-  margin-block-start: 1.75rem;
-  color: var(--color-text-primary);
+  margin-block-start: 1.85rem;
+  color: #e8eaed;
 }
 
 .idp-prose p {
   text-wrap: pretty;
-  color: var(--color-text-secondary);
+  color: var(--color-text-body);
 }
 
 .idp-prose strong {
@@ -194,18 +178,19 @@ textarea {
 .idp-prose a {
   color: var(--color-accent-text);
   text-decoration: underline;
-  text-decoration-thickness: from-font;
-  text-underline-offset: 0.2em;
+  text-decoration-color: rgba(62, 207, 142, 0.35);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
 }
 
 .idp-prose a:hover {
-  color: var(--color-accent-hover);
+  text-decoration-color: var(--color-accent-text);
 }
 
 .idp-prose ul,
 .idp-prose ol {
-  padding-inline-start: 1.4rem;
-  color: var(--color-text-secondary);
+  padding-inline-start: 1.35rem;
+  color: var(--color-text-body);
 }
 
 .idp-prose ul {
@@ -221,11 +206,12 @@ textarea {
 }
 
 .idp-prose blockquote {
-  border: 1px solid var(--color-accent-border);
-  background-color: var(--color-accent-subtle);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-bg-surface);
   padding: 1rem 1.25rem;
   border-radius: 0.5rem;
-  color: var(--color-text-primary);
+  font-size: 0.92rem;
+  color: var(--color-text-body);
 }
 
 .idp-prose img {
@@ -233,42 +219,42 @@ textarea {
   width: 100%;
   height: auto;
   border-radius: 0.5rem;
-  outline: 1px solid rgba(255, 255, 255, 0.1);
-  outline-offset: -1px;
   margin-block: 1.5rem;
 }
 
 .idp-prose hr {
   border: 0;
   border-block-start: 1px solid var(--color-border-subtle);
-  margin-block: 2rem;
+  margin-block: 2.25rem;
 }
 
 .idp-prose table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   line-height: 1.55;
   font-variant-numeric: tabular-nums;
 }
 
 .idp-prose th {
   text-align: start;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  background-color: var(--color-bg-inset);
+  font-weight: 500;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg-surface);
   border-block-end: 1px solid var(--color-border-strong);
-  padding: 0.65rem 0.85rem;
+  padding: 0.7rem 0.95rem;
 }
 
 .idp-prose tr:hover td {
-  background-color: rgba(16, 185, 129, 0.045);
+  background-color: rgba(255, 255, 255, 0.025);
 }
 
 .idp-prose td {
-  color: var(--color-text-secondary);
+  color: var(--color-text-body);
   border-block-end: 1px solid var(--color-border-subtle);
-  padding: 0.65rem 0.9rem;
+  padding: 0.7rem 0.95rem;
   vertical-align: top;
 }
 
@@ -300,115 +286,103 @@ textarea {
   }
 }
 
-/* Clean print & PDF export rules — crisp contrast, zero chrome clutter. */
+/* Clean light-paper PDF / Print stylesheet */
 @media print {
   @page {
     margin: 1.4cm;
   }
 
   :root {
+    --color-bg-void: #ffffff;
     --color-bg-canvas: #ffffff;
-    --color-bg-surface: #ffffff;
-    --color-bg-inset: #f4f6f5;
+    --color-bg-surface: #f9fafb;
+    --color-bg-inset: #f3f4f6;
     --color-bg-elevated: #ffffff;
-    --color-bg-code: #f4f6f5;
-
+    --color-bg-code: #f3f4f6;
     --color-text-primary: #111827;
+    --color-text-body: #1f2937;
     --color-text-secondary: #374151;
     --color-text-tertiary: #4b5563;
     --color-text-on-accent: #ffffff;
-
-    --color-border-subtle: #d1d5db;
-    --color-border-strong: #9ca3af;
-    --color-border-frame: #9ca3af;
-
+    --color-border-subtle: #e5e7eb;
+    --color-border-strong: #d1d5db;
+    --color-border-frame: #d1d5db;
     --color-accent-solid: #047857;
-    --color-accent-hover: #065f46;
     --color-accent-subtle: #ecfdf5;
-    --color-accent-border: #6ee7b7;
+    --color-accent-border: #a7f3d0;
     --color-accent-text: #047857;
-
-    --color-status-ready-bg: #ecfdf5;
-    --color-status-ready-border: #6ee7b7;
-    --color-status-ready-text: #065f46;
-
-    --color-status-partial-bg: #fffbeb;
-    --color-status-partial-border: #fcd34d;
-    --color-status-partial-text: #92400e;
-
-    --color-status-active-bg: #f0fdf4;
-    --color-status-active-border: #86efac;
-    --color-status-active-text: #166534;
+    --color-grid-dot: transparent;
+    --shadow-overlay: none;
   }
 
-  html {
-    color-scheme: light;
-    overflow: visible !important;
-  }
-
+  html,
   body {
+    color-scheme: light !important;
     background: #ffffff !important;
     color: #111827 !important;
-    font-size: 10.5pt;
-    line-height: 1.5;
     overflow: visible !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    font-size: 11pt;
+    line-height: 1.55;
   }
 
-  /* Hide sticky header, sidebars, footer, overlays, progress bar, and interactive controls */
   header,
   footer,
   aside,
   dialog,
   button,
   .fixed,
-  [aria-label="Documentation navigation"],
-  [aria-label="On this page"],
-  [aria-label="Adjacent documentation pages"],
+  nav[aria-label="Documentation navigation"],
+  nav[aria-label="On this page"],
+  nav[aria-label="Adjacent documentation pages"],
   a[href="#main-content"] {
     display: none !important;
   }
 
-  /* Collapse doc layout grids so main article spans full page width */
-  main > div > .grid,
-  main > div > div > .grid {
+  main,
+  article,
+  #main-content {
     display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
   }
 
-  article {
-    border: 0 !important;
-    background: #ffffff !important;
-    padding: 0 !important;
+  main .grid {
+    display: block !important;
   }
 
   .schematic-grid {
     background-image: none !important;
   }
 
-  .frame-corner::before,
-  .frame-corner::after {
-    display: none !important;
+  .idp-prose {
+    max-width: none !important;
+    color: #111827 !important;
   }
 
   .idp-prose p,
   .idp-prose ul,
   .idp-prose ol,
   .idp-prose blockquote {
-    max-width: none;
+    max-width: none !important;
   }
 
   .idp-prose h1,
   .idp-prose h2,
   .idp-prose h3,
   .idp-prose h4 {
+    color: #111827 !important;
     break-after: avoid;
     page-break-after: avoid;
   }
 
   figure,
-  pre,
   table,
+  pre,
   blockquote,
   img,
   .mermaid-frame {
@@ -416,23 +390,9 @@ textarea {
     page-break-inside: avoid;
   }
 
-  .idp-prose img {
-    outline: 1px solid #d1d5db;
-    max-height: 8in;
-    object-fit: contain;
-  }
-
-  svg text {
-    fill: #1f2937 !important;
-  }
-
-  a {
-    color: #047857 !important;
-    text-decoration: underline;
-  }
-
-  * {
-    box-shadow: none !important;
-    backdrop-filter: none !important;
+  .mermaid-frame svg {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 }

@@ -165,125 +165,129 @@ export function GlossaryPanel() {
           if (e.target === dialogRef.current) closeDialog();
         }}
         aria-labelledby="glossary-dialog-title"
-        className="my-3 me-3 ms-auto flex h-[calc(100dvh-1.5rem)] max-h-[calc(100dvh-1.5rem)] w-[min(calc(100vw-1.5rem),29rem)] flex-col overflow-hidden rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] p-0 text-[var(--color-text-primary)] shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop:bg-black/65 backdrop:backdrop-blur-xs"
+        className="fixed inset-y-3 right-3 left-auto m-0 h-[calc(100dvh-1.5rem)] max-h-[calc(100dvh-1.5rem)] w-[min(calc(100vw-1.5rem),29rem)] overflow-hidden rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-elevated)] p-0 text-[var(--color-text-primary)] shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop:bg-black/65 backdrop:backdrop-blur-xs"
       >
-        {/* Drawer header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-5 py-4">
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--color-accent-border)] bg-[var(--color-accent-subtle)] text-[var(--color-accent-text)]">
-              <BookOpen className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />
-            </span>
-            <div>
-              <h2
-                id="glossary-dialog-title"
-                className="text-base font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]"
-              >
-                Plain-English Glossary
-              </h2>
-              <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
-                12 everyday terms used throughout the Platform Guide.
-              </p>
-            </div>
-          </div>
+        {open && (
+          <div className="flex h-full flex-col">
+            {/* Drawer header */}
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-5 py-4">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--color-accent-border)] bg-[var(--color-accent-subtle)] text-[var(--color-accent-text)]">
+                  <BookOpen className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                </span>
+                <div>
+                  <h2
+                    id="glossary-dialog-title"
+                    className="text-base font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]"
+                  >
+                    Plain-English Glossary
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
+                    12 everyday terms used throughout the Platform Guide.
+                  </p>
+                </div>
+              </div>
 
-          <button
-            type="button"
-            onClick={closeDialog}
-            aria-label="Close glossary"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-inset)] hover:text-[var(--color-text-primary)]"
-          >
-            <X className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Live search filter */}
-        <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)]/70 px-4 py-3">
-          <div className="relative">
-            <label htmlFor="glossary-search" className="sr-only">
-              Filter glossary terms
-            </label>
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--color-accent-text)]"
-              strokeWidth={1.8}
-              aria-hidden="true"
-            />
-            <input
-              ref={inputRef}
-              id="glossary-search"
-              type="search"
-              autoComplete="off"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter terms (e.g., vault, rollout, log)…"
-              className="h-9 w-full rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] ps-9 pe-3 text-base text-[var(--color-text-primary)] placeholder:text-[var(--color-text-tertiary)] focus:border-[var(--color-accent-solid)] sm:text-sm"
-            />
-          </div>
-        </div>
-
-        <div role="status" className="sr-only">
-          {open ? `${filteredTerms.length} matching glossary terms` : ""}
-        </div>
-
-        {/* Scrollable term list */}
-        <div className="flex-1 overflow-y-auto overscroll-contain p-4">
-          {filteredTerms.length === 0 ? (
-            <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-4 py-8 text-center">
-              <p className="text-sm font-medium text-[var(--color-text-primary)]">
-                No terms match “{query}”
-              </p>
-              <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-                Try searching for release, safety, vault, traffic, or backup.
-              </p>
               <button
                 type="button"
-                onClick={() => setQuery("")}
-                className="mt-4 inline-flex items-center justify-center rounded-md border border-[var(--color-border-strong)] bg-[var(--color-bg-inset)] px-3 py-1.5 text-xs font-medium text-[var(--color-accent-text)] hover:border-[var(--color-accent-solid)]"
+                onClick={closeDialog}
+                aria-label="Close glossary"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-inset)] hover:text-[var(--color-text-primary)]"
               >
-                Show all 12 terms
+                <X className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
-          ) : (
-            <dl className="space-y-2.5">
-              {filteredTerms.map((item) => (
-                <div
-                  key={item.term}
-                  className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)]/90 p-3.5"
-                >
-                  <dt className="font-display text-sm font-semibold text-[var(--color-accent-text)]">
-                    {item.term}
-                  </dt>
-                  <dd className="mt-1 space-y-2">
-                    <p className="text-xs leading-relaxed text-[var(--color-text-primary)]">
-                      {item.definition}
-                    </p>
-                    <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
-                      <span className="font-medium text-[var(--color-text-tertiary)]">
-                        In practice:{" "}
-                      </span>
-                      {item.example}
-                    </p>
-                    <Link
-                      href={item.href}
-                      onClick={closeDialog}
-                      className="inline-flex items-center gap-1 pt-0.5 text-[11px] font-medium text-[var(--color-accent-text)] hover:underline underline-offset-4"
-                    >
-                      See {item.guideLabel}
-                      <ArrowRight className="h-3 w-3 shrink-0" strokeWidth={2} aria-hidden="true" />
-                    </Link>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-between gap-2 border-t border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-5 py-2.5 text-[11px] text-[var(--color-text-tertiary)]">
-          <span className="tabular-nums">
-            Showing {filteredTerms.length} of {GLOSSARY_TERMS.length} terms
-          </span>
-          <span>Esc to close</span>
-        </div>
+            {/* Live search filter */}
+            <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)]/70 px-4 py-3">
+              <div className="relative">
+                <label htmlFor="glossary-search" className="sr-only">
+                  Filter glossary terms
+                </label>
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--color-accent-text)]"
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                />
+                <input
+                  ref={inputRef}
+                  id="glossary-search"
+                  type="search"
+                  autoComplete="off"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Filter terms (e.g., vault, rollout, log)…"
+                  className="h-9 w-full rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] ps-9 pe-3 text-base text-[var(--color-text-primary)] placeholder:text-[var(--color-text-tertiary)] focus:border-[var(--color-accent-solid)] sm:text-sm"
+                />
+              </div>
+            </div>
+
+            <div role="status" className="sr-only">
+              {`${filteredTerms.length} matching glossary terms`}
+            </div>
+
+            {/* Scrollable term list */}
+            <div className="flex-1 overflow-y-auto overscroll-contain p-4">
+              {filteredTerms.length === 0 ? (
+                <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-4 py-8 text-center">
+                  <p className="text-sm font-medium text-[var(--color-text-primary)]">
+                    No terms match “{query}”
+                  </p>
+                  <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
+                    Try searching for release, safety, vault, traffic, or backup.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    className="mt-4 inline-flex items-center justify-center rounded-md border border-[var(--color-border-strong)] bg-[var(--color-bg-inset)] px-3 py-1.5 text-xs font-medium text-[var(--color-accent-text)] hover:border-[var(--color-accent-solid)]"
+                  >
+                    Show all 12 terms
+                  </button>
+                </div>
+              ) : (
+                <dl className="space-y-2.5">
+                  {filteredTerms.map((item) => (
+                    <div
+                      key={item.term}
+                      className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)]/90 p-3.5"
+                    >
+                      <dt className="font-display text-sm font-semibold text-[var(--color-accent-text)]">
+                        {item.term}
+                      </dt>
+                      <dd className="mt-1 space-y-2">
+                        <p className="text-xs leading-relaxed text-[var(--color-text-primary)]">
+                          {item.definition}
+                        </p>
+                        <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                          <span className="font-medium text-[var(--color-text-tertiary)]">
+                            In practice:{" "}
+                          </span>
+                          {item.example}
+                        </p>
+                        <Link
+                          href={item.href}
+                          onClick={closeDialog}
+                          className="inline-flex items-center gap-1 pt-0.5 text-[11px] font-medium text-[var(--color-accent-text)] hover:underline underline-offset-4"
+                        >
+                          See {item.guideLabel}
+                          <ArrowRight className="h-3 w-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+                        </Link>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="flex items-center justify-between gap-2 border-t border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-5 py-2.5 text-[11px] text-[var(--color-text-tertiary)]">
+              <span className="tabular-nums">
+                Showing {filteredTerms.length} of {GLOSSARY_TERMS.length} terms
+              </span>
+              <span>Esc to close</span>
+            </div>
+          </div>
+        )}
       </dialog>
     </>
   );
