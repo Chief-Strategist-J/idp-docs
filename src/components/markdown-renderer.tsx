@@ -5,6 +5,8 @@ import remarkGfm from "remark-gfm";
 import { slugifyHeading } from "@/lib/utils";
 import { resolveDocLink } from "@/lib/docs";
 import { MermaidDiagram } from "./mermaid-diagram";
+import { ScreenshotLightbox } from "./screenshot-lightbox";
+import { HeadingAnchor } from "./heading-anchor";
 import {
   OperationsHealthDiagram,
   PlatformOverviewDiagram,
@@ -42,22 +44,26 @@ export function MarkdownRenderer({ content, currentSlug }: MarkdownRendererProps
         remarkPlugins={[remarkGfm]}
         components={{
           h2({ children }) {
+            const label = getNodeText(children);
             const id = nextId(children);
             return (
               <h2 id={id} className="group scroll-mt-24">
                 <a href={`#${id}`} className="!no-underline text-inherit hover:!underline">
                   {children}
                 </a>
+                <HeadingAnchor id={id} label={label} />
               </h2>
             );
           },
           h3({ children }) {
+            const label = getNodeText(children);
             const id = nextId(children);
             return (
               <h3 id={id} className="group scroll-mt-24">
                 <a href={`#${id}`} className="!no-underline text-inherit hover:!underline">
                   {children}
                 </a>
+                <HeadingAnchor id={id} label={label} />
               </h3>
             );
           },
@@ -112,22 +118,8 @@ export function MarkdownRenderer({ content, currentSlug }: MarkdownRendererProps
             if (typeof src === "string" && src.includes("flow-operations-health")) {
               return <OperationsHealthDiagram />;
             }
-            return (
-              <figure className="my-7 overflow-hidden rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)]">
-                <img
-                  src={src}
-                  alt={alt ?? ""}
-                  loading="lazy"
-                  decoding="async"
-                  className="block h-auto w-full !my-0 !rounded-none !outline-none"
-                />
-                {alt && (
-                  <figcaption className="border-t border-[var(--color-border-subtle)] bg-[var(--color-bg-inset)] px-4 py-2.5 text-xs text-[var(--color-text-secondary)]">
-                    {alt}
-                  </figcaption>
-                )}
-              </figure>
-            );
+            if (typeof src !== "string") return null;
+            return <ScreenshotLightbox src={src} alt={alt} />;
           },
           table({ children }) {
             return (

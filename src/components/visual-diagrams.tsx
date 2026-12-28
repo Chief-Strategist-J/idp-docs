@@ -298,7 +298,7 @@ export function OperationsHealthDiagram() {
                   textAnchor="middle"
                   fill="#a1b8ad"
                   fontSize="11"
-                  fontFamily="IBM Plex Sans, system-ui, sans-serif"
+                  fontFamily="Plus Jakarta Sans, system-ui, sans-serif"
                 >
                   {pt.label}
                 </text>

@@ -51,7 +51,20 @@ export default function ModulesPage() {
         </dl>
       </div>
 
-      <p className="mb-6 text-xs text-[var(--color-text-tertiary)]">
+      <div className="mb-6 flex flex-wrap items-center gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-4 py-3 text-xs text-[var(--color-text-secondary)]">
+        <span className="font-semibold text-[var(--color-accent-text)]">Suggested order:</span>
+        <span>1. Releasing updates</span>
+        <span aria-hidden="true" className="text-[var(--color-text-tertiary)]">→</span>
+        <span>2. Traffic &amp; connections</span>
+        <span aria-hidden="true" className="text-[var(--color-text-tertiary)]">→</span>
+        <span>3. Hosting &amp; capacity</span>
+        <span aria-hidden="true" className="text-[var(--color-text-tertiary)]">→</span>
+        <span>4. Safety &amp; access</span>
+        <span aria-hidden="true" className="text-[var(--color-text-tertiary)]">→</span>
+        <span>5. Health, recovery &amp; cost</span>
+      </div>
+
+      <p className="mb-5 text-xs text-[var(--color-text-tertiary)]">
         Showing <span className="tabular-nums font-medium text-[var(--color-text-secondary)]">{stats.documentedFeatures}</span>{" "}
         illustrated capability pages plus {stats.guides} overview guides.
       </p>

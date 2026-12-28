@@ -1,21 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { getSearchIndex } from "@/lib/docs";
 
-const ibmPlexSans = IBM_Plex_Sans({
+const bricolageGrotesque = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-ibm-plex-sans",
+  weight: ["500", "600", "700"],
+  variable: "--font-display-family",
   display: "swap",
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-ibm-plex-mono",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-body-family",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono-family",
   display: "swap",
 });
 
@@ -43,7 +50,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${ibmPlexSans.variable} ${ibmPlexMono.variable} antialiased`}
+      className={`dark ${bricolageGrotesque.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} antialiased`}
     >
       <body className="min-h-dvh flex flex-col bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)]">
         <a
