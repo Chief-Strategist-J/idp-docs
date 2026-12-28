@@ -1,30 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { getSearchIndex } from "@/lib/docs";
-
-const bricolageGrotesque = Bricolage_Grotesque({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display-family",
-  display: "swap",
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-body-family",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono-family",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -40,6 +18,9 @@ export const viewport: Viewport = {
   themeColor: "#090e0c",
 };
 
+const GOOGLE_FONTS_URL =
+  "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -48,10 +29,16 @@ export default function RootLayout({
   const searchEntries = getSearchIndex();
 
   return (
-    <html
-      lang="en"
-      className={`dark ${bricolageGrotesque.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} antialiased`}
-    >
+    <html lang="en" className="dark antialiased">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
+      </head>
       <body className="min-h-dvh flex flex-col bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)]">
         <a
           href="#main-content"

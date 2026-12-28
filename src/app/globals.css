@@ -48,9 +48,9 @@
 }
 
 @theme inline {
-  --font-display: var(--font-display-family), system-ui, -apple-system, sans-serif;
-  --font-sans: var(--font-body-family), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-mono-family), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
