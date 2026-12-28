@@ -17,6 +17,8 @@ flowchart LR
     D --> E["Stage 5 Ongoing care"]
 ```
 
+> **Real-world example:** Suppose your customer support portal adds a faster search box. On launch morning, Stage 1 confirms the right team lead submitted it, Stage 2 scans for missing rules or weaknesses, Stage 3 opens the new search box to a small slice of visitors first, Stage 4 watches for any slowdowns, and Stage 5 tracks speed and costs all week. If slowdowns appear while only a handful of visitors see the new version, the platform pauses and switches right back to the previous version before most customers notice.
+
 ## Stage 1 — Confirm who is asking
 
 Before the platform touches anything, it verifies who submitted the request, which team workspace it belongs to, and whether that person has permission to act.
@@ -73,3 +75,25 @@ After a release settles in, day-to-day stewardship takes over so teams can spot 
 - **Before launch:** The release pauses with a plain-language reason. Nothing in the live environment is changed.
 - **During rollout:** The platform keeps the healthy version running and guides you through rolling back or pausing further releases.
 - **After launch:** Alerts notify the right team, dashboards highlight what changed, and the activity log shows who approved the update and when.
+
+## How the platform pauses and recovers
+
+Whenever any stage spots missing approval, a failed rule, or live trouble, the platform follows a calm, predictable recovery path instead of guessing:
+
+```mermaid
+flowchart TD
+    S["Release stage runs"] --> Q{"Did the stage pass every check?"}
+    Q -->|"Yes"| N["Move forward to the next stage"]
+    Q -->|"Paused before launch"| P["Stop before live service changes"]
+    P --> E1["Share plain-English reason and checklist"]
+    E1 --> F1["Team fixes the item and resubmits safely"]
+    F1 --> S
+    Q -->|"Trouble spotted during rollout"| R["Keep healthy previous version serving visitors"]
+    R --> H["Pause new releases for this service"]
+    H --> E2["Alert owning team with what changed"]
+    E2 --> F2["Team verifies fix and clears pause"]
+    F2 --> S
+    Q -->|"Slowdown after launch"| M["Send alert and highlight recent change"]
+    M --> B["Option to step back to last steady version"]
+    B --> H
+```

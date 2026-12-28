@@ -49,6 +49,37 @@ Admins can fill in the **Preview environment teardown** card and click **Save**,
 
 Review the **Limits** and **Timing** cards on the **Settings** tab to confirm how many environments a team can keep, how long temporary access lasts, and how long startup checks wait before flagging an issue. As noted at the top of the card list, these choices are currently saved in this browser only while shared server settings are still being connected.
 
+## Real-world example
+
+Ahead of a week-long partner integration test, a delivery manager needs a temporary staging space without leaving permanent open links into shared services. She runs Dry-run plan to check the expected cost band and approved regions, creates the environment, and grants a time-limited cross-environment flow set to expire after testing. When the partner wraps up on Friday, she revokes the link and clicks Retire—removing running workloads and network access while keeping snapshots safely on record.
+
+## What happens if something pauses or fails?
+
+```mermaid
+flowchart TD
+    A["Run Dry-run plan for environment"] --> B{"Selected region allowed for type?"}
+    B -->|"No"| C["Pick a region from the suggested list"]
+    C --> A
+    B -->|"Yes"| D["Click Create environment"]
+    D --> E{"Environment reaches Ready?"}
+    E -->|"No"| F["Failed needs human or Adoption blocked"]
+    F --> G["Click Verify and Drift to review details"]
+    E -->|"Yes"| H{"Need temporary cross-env access?"}
+    H -->|"Yes"| I["Request flow with Time to Live and Revoke when done"]
+    H -->|"No"| J["Click Retire when finished and keep snapshots"]
+```
+
+## Frequently asked questions
+
+**What is the difference between Verify, Drift, and Retire?**
+Verify checks whether an environment meets required safety rules, Drift flags unexpected outside changes, and Retire shuts down an unused environment cleanly while preserving snapshots.
+
+**Do cross-environment connections stay open permanently?**
+No. Every requested flow requires a Time to Live duration so access is temporary by design, and operators can click Revoke at any moment to cut it off early.
+
+**Can we check how expensive a new environment will be before creating it?**
+Yes. Dry-run plan previews the environment class, approved regions, and expected cost band without spinning anything up.
+
 ## Common mistakes & troubleshooting
 
 - **Region rejected during planning or creation:** Every **Environment type** belongs to a class that allows only specific cloud regions. Pick a region from the suggested list shown directly beneath the **Allowed regions** field—if you switch environment types, double-check that your selected regions still match the new type.

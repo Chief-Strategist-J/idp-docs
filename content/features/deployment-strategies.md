@@ -40,6 +40,37 @@ flowchart LR
 3. **Track progress:** Watch the **Progressive rollouts** table for status updates (such as Initializing, Routing step, Analyzing, Paused, Promoting, Completed, Aborting, or Aborted) and current traffic weight. Click **Inspect** to review errors or full details.
 4. **Fine-tune an application canary (optional):** Open the **Rollouts** page (or scroll to **Application rollouts**), enter your **Application ID**, and click **Load rollouts**. Open any rollout with **Inspect** to see live traffic splits, measured metrics, and event history. To stop or undo a rollout, type a **Reason** first—the **Abort** and **Rollback** buttons stay locked until a reason is entered.
 
+## Real-world example
+
+Maya's storefront team rolls out a redesigned checkout summary during a busy Friday promotion. Rather than switching every shopper at once, she builds a Canary rollout plan that sends a small share of visitors to the new version, pauses between steps, and watches error rates and response speed. When response times creep past the failure threshold on the first wave, the rollout halts before most customers feel it, and Maya enters a short reason to abort and steer all traffic back to the steady release.
+
+## What happens if something pauses or fails?
+
+```mermaid
+flowchart TD
+    A["Start progressive rollout from saved plan"] --> B["Send initial traffic share to new version"]
+    B --> C["Pause and check configured metrics"]
+    C --> D{"Within failure threshold?"}
+    D -->|"Yes"| E{"Reached full traffic?"}
+    E -->|"No"| F["Promote to next traffic step"]
+    F --> C
+    E -->|"Yes"| G["Rollout marked Completed"]
+    D -->|"No"| H["Rollout Paused or Aborting"]
+    H --> I["Open Inspect and enter brief Reason"]
+    I --> J["Click Abort or Rollback to shift traffic back"]
+```
+
+## Frequently asked questions
+
+**How should a team choose between Canary, Blue-Green, and Progressive Mesh?**
+Canary sends a small slice of real visitors to the new version first, Blue-Green verifies a full side-by-side copy before switching traffic, and Progressive Mesh gradually steps traffic across the internal network. All three let you stop quickly if measurements slip.
+
+**Why are the Abort and Rollback buttons locked until I type a reason?**
+Stopping or reversing a live customer rollout is a significant event. Requiring a brief reason ensures the team always keeps an honest record of what triggered the decision during follow-up reviews.
+
+**Can an operator step in and adjust traffic manually mid-rollout?**
+Yes, inside Application rollouts, operators can inspect live metrics and use Set traffic while the rollout is in a state that allows traffic changes.
+
 ## Common mistakes & troubleshooting
 
 - **Cannot start a rollout without a plan:** Every progressive rollout needs a saved plan. If the dropdown says **No plans yet**, choose **+ Create new plan** right inside the list or complete the **Create rollout plan** card on the left.

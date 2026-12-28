@@ -102,6 +102,35 @@ Follow these steps in order when setting up a brand-new project:
 5. **Keep update notices healthy:** Periodically check the **Webhook DLQ** summary card at the top. If it shows any failed deliveries, open **Webhooks & DLQ**, click **Inspect** to read the error detail, fix the cause, and click **Replay**.
 6. **Maintain webhook security:** When rotating keys for a repository, return to **Repositories & Branches**, click **Rotate secret**, and confirm. The platform creates a new secret, updates the provider, and keeps the old one briefly during the overlap window so nothing breaks mid-switch.
 
+## Real-world example
+
+When a new mobile-payments squad joins the portal, their team lead uses Connect GitHub in the top bar to store the access token safely in Secrets, then opens Repositories & Branches and runs Sync from Org to import all six repositories in minutes. A few days later, a short network hiccup interrupts two update notices, leaving recent check results missing. She opens Webhooks & DLQ, checks the Last error column, clicks Replay on both rows, and watches the check history catch up without losing any record.
+
+## What happens if something pauses or fails?
+
+```mermaid
+flowchart TD
+    A["Connect provider or receive update notice"] --> B{"Connection verified and active?"}
+    B -->|"No"| C["Update or rotate stored secret and verify again"]
+    C --> B
+    B -->|"Yes"| D["Update notice arrives for repository"]
+    D --> E{"Processed cleanly?"}
+    E -->|"Yes"| F["Commit history and check runs stay up to date"]
+    E -->|"No"| G["Saved in Webhooks & DLQ queue"]
+    G --> H["Open Inspect, fix Last error cause, and click Replay"]
+```
+
+## Frequently asked questions
+
+**Are our GitHub access tokens saved inside the web browser?**
+No. Tokens entered through Connect GitHub or exchanged through GitHub OAuth are stored in Secrets Management, and the portal only keeps a protected reference to use them safely.
+
+**Can someone accidentally push unfinished work straight to a protected branch?**
+No. The Local Git Console blocks direct writes to protected branches on purpose, so teammates create a working branch first and keep production branches clean.
+
+**Do missed update notices disappear forever after a temporary outage?**
+No. Failed deliveries wait inside Webhooks & DLQ after retries so someone can inspect the error reason, fix the underlying problem, and replay them safely.
+
 ## Common mistakes & troubleshooting
 
 - **Saved GitHub token cannot be resolved:** If **Connect GitHub** tells you the saved token could not be resolved for your tenant, enter a fresh GitHub personal access token in the popup and click **Connect** to save a new version. If it still fails, ask your platform administrator to check the secrets encryption setup.

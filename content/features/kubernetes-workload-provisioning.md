@@ -66,6 +66,35 @@ Visit **Manage clusters** to pick a **Cluster** and **Namespace**, browse the ro
 
 ![Clusters & Docker Manage clusters tab showing the Cluster and Namespace selectors, resource sub-tabs, and Register cluster button](/screenshots/step-cluster-5-manage.png)
 
+## Real-world example
+
+Before launching a new customer-notifications service, a reliability lead opens Workloads Console, sets it to Tier 1 with an on-call pager and runbook address, and defines processor and memory limits so a busy evening cannot crowd out neighboring apps. After clicking Provision workload, she switches to Clusters & Docker to watch the copies start cleanly under Workloads & events and checks the Network tab to confirm incoming paths are wired up. Weeks later, the Incident timeline events log gives the whole team a clear record of when the service launched and every action taken since.
+
+## What happens if something pauses or fails?
+
+```mermaid
+flowchart TD
+    A["Fill workload form and click Provision workload"] --> B{"Tier 0 or Tier 1 includes on-call pager?"}
+    B -->|"No"| C["Request rejected — add on-call pager and retry"]
+    C --> A
+    B -->|"Yes"| D["Status moves Submitted to Provisioning"]
+    D --> E{"Healthy in Clusters & Docker?"}
+    E -->|"Yes"| F["Active and Observed Ready"]
+    E -->|"No"| G["Degraded or blocked — inspect Cluster quota, Pods, and Network"]
+    G --> H["Log findings on Incident timeline events"]
+```
+
+## Frequently asked questions
+
+**Why do Tier 0 and Tier 1 workloads require an on-call pager?**
+Critical services affect customers directly. Requiring a responder target up front guarantees alerts never land in an empty inbox if something stops working after hours.
+
+**Can teammates view our passwords inside Clusters & Docker?**
+No. Under Manage clusters, the Secrets tab intentionally displays only names, types, and key names—never actual secret values.
+
+**What should I do if an app refuses to start and looks stuck?**
+Open Clusters & Docker and check the Cluster tab first to see whether a node is unhealthy or a namespace has run out of quota, then inspect Pods and Network to spot missing connections or storage claims.
+
 ## Common mistakes & troubleshooting
 
 - **Provisioning rejected for Tier 0 or Tier 1:** High-priority tiers require an **On-call pager** target so alerts always reach a responder. Fill in **On-call pager** (and ideally a **Runbook web address**) before clicking **Provision workload**.

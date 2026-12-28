@@ -45,6 +45,37 @@ flowchart LR
 4. **Review and approve:** Switch to **Network changes**. Click **Diff** on your new row to inspect what will change, then click **Approve**.
 5. **Apply and verify:** Click **Apply** and watch **Status** move through committing, syncing, and verifying until it reaches **SUCCEEDED**. If a change fails or causes trouble, click **Roll back** to plan a reversal.
 
+## Real-world example
+
+A marketing team wants to point a new seasonal campaign web address to a dedicated landing page without risking the main storefront. Their engineer adds the route under Virtual services, double-checks that destination weights add up to 100, and clicks Submit—which safely queues a planned change instead of altering live visitors immediately. A teammate opens Network changes, reviews the Diff, clicks Approve, and applies it; once the verification window completes with healthy error and latency numbers, the change finishes as Succeeded.
+
+## What happens if something pauses or fails?
+
+```mermaid
+flowchart TD
+    A["Submit routing create, edit, or delete"] --> B{"Platform and delivery settings ready?"}
+    B -->|"No"| C["Admin saves allowed Git host and delivery settings"]
+    C --> A
+    B -->|"Yes"| D["Change queued as AWAITING_APPROVAL"]
+    D --> E{"Reviewer approves Diff?"}
+    E -->|"No"| F["Hold change or adjust route rules"]
+    E -->|"Yes"| G["Operator clicks Apply"]
+    G --> H{"Sync and verification checks pass?"}
+    H -->|"Yes"| I["Change reaches SUCCEEDED"]
+    H -->|"No"| J["Marked FAILED — inspect Status or click Roll back"]
+```
+
+## Frequently asked questions
+
+**Why does live customer traffic not switch the instant I click Submit?**
+Every routing edit creates a planned change first so a second pair of eyes can inspect the Diff, click Approve, and then Apply it safely—preventing accidental typos from taking down a live web path.
+
+**Why must destination weights on a Virtual service add up to 100?**
+Weights represent the exact percentage split of visitor traffic across destinations. Requiring them to total 100 ensures there is never ambiguity about where requests go.
+
+**What if someone tries to edit a route while a gradual rollout is running?**
+The platform blocks conflicting manual edits until that rollout finishes or is stopped, keeping traffic splits predictable and safe.
+
 ## Common mistakes & troubleshooting
 
 - **Changes cannot be planned yet:** Both **Platform settings** (including at least one allowed Git host) and cluster **Delivery settings** must be saved by a Platform Admin before planning works. If you see an alert asking for a cluster ID, fill in **Cluster ID** at the top and click **Load cluster**.

@@ -36,6 +36,34 @@ flowchart LR
 - **No Console tab appears:** That is expected today. **Health checks** provides live read-only status under **History** plus **Settings** and **Create & Run**.
 - **Probe settings do not change real check timing yet:** Values saved under **Settings** are stored in your browser only and do not alter live cluster probe schedules yet.
 
+## Real-world example
+
+Right after a scheduled maintenance window, release coordinator Ben opened **Health checks** to double-check that the platform was back up and ready for normal traffic. The top banner turned green and the **History** tab showed healthy answers for both **Liveness** and **Readiness**, giving him quick confirmation to announce the all-clear to customer teams. Before closing out the window, he also noted the agreed **Probe interval** and **Failures before unhealthy** targets for the upcoming service review.
+
+## What happens if something pauses or needs review?
+
+```mermaid
+flowchart TD
+    A["Open Health checks screen"] --> B{"Liveness check passing?"}
+    B -->|"No"| C["Platform may be down; alert operations team"]
+    B -->|"Yes"| D{"Readiness check passing?"}
+    D -->|"No"| E["Running but not ready for traffic; hold releases"]
+    E --> F["Investigate dependency issue and click Check again"]
+    F --> D
+    D -->|"Yes"| G["Healthy and ready for normal traffic"]
+```
+
+## Frequently asked questions
+
+**What is the difference between Liveness and Readiness in plain English?**
+Liveness asks whether the platform is awake and running. Readiness asks whether it is fully prepared to safely handle real customer requests right now.
+
+**Why should failures before unhealthy be higher than one?**
+A single momentary network blip can cause one check to miss even when a service is actually fine. Waiting for a few consecutive failures avoids pulling healthy systems out of service unnecessarily.
+
+**Do edits to Probe interval or Failures before unhealthy change live checks right now?**
+No. Those values are currently stored in your browser only as team reference targets and do not alter active system checks yet.
+
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for App readiness checks](/screenshots/portal-health-checks.png)

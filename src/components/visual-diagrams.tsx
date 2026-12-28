@@ -1,17 +1,26 @@
 import React from "react";
+import Link from "next/link";
 import {
   Activity,
+  AlertCircle,
   ArrowRight,
+  Briefcase,
   CheckCircle2,
+  ClipboardList,
+  Compass,
+  FileWarning,
   KeyRound,
   Layers,
   Lock,
+  MailWarning,
+  RefreshCw,
+  Rocket,
   ShieldCheck,
   Sparkles,
   TrendingUp,
   Users,
   AlertTriangle,
-  RefreshCw,
+  EyeOff,
 } from "lucide-react";
 
 /**
@@ -327,6 +336,285 @@ export function OperationsHealthDiagram() {
               </div>
             );
           })}
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+export function TeamRolesDiagram() {
+  const roles = [
+    {
+      role: "Founders & Leaders",
+      focus: "Clarity & confidence",
+      actions: [
+        "See overall delivery pace and reliability goals at a glance",
+        "Verify every release passes automated safety standards",
+        "Track hosting spend by product and team",
+      ],
+      guideLabel: "Introduction guide",
+      href: "/docs/guides/introduction",
+      icon: Briefcase,
+    },
+    {
+      role: "Product Managers",
+      focus: "Predictable launches",
+      actions: [
+        "Follow updates cleanly from request to live customers",
+        "Roll out features gradually to small groups first",
+        "Know instantly if a release pauses and why",
+      ],
+      guideLabel: "Release flow guide",
+      href: "/docs/guides/deployment-pipeline",
+      icon: Compass,
+    },
+    {
+      role: "Operations Leads",
+      focus: "Safety & steady care",
+      actions: [
+        "Review roles, vault locks, and automated rules",
+        "Spot alerts early and coordinate calm recovery",
+        "Pull tamper-proof activity records for audits",
+      ],
+      guideLabel: "Safety & trust guide",
+      href: "/docs/guides/security-model",
+      icon: ShieldCheck,
+    },
+    {
+      role: "Builders / New Hires",
+      focus: "Fast, safe first release",
+      actions: [
+        "Connect a project space using ready-made blueprints",
+        "Run guided launches without manual ticket chains",
+        "Confirm readiness checks before sharing live links",
+      ],
+      guideLabel: "Quick start guide",
+      href: "/docs/guides/quick-start",
+      icon: Rocket,
+    },
+  ];
+
+  return (
+    <figure
+      aria-label="Four-column role guide showing what Founders and Leaders, Product Managers, Operations Leads, and Builders or New Hires do in the Platform Portal and which guide to open first"
+      className="my-6 overflow-hidden rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)]"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-inset)] px-4 py-2.5 text-xs">
+        <span className="font-medium text-[var(--color-text-primary)]">
+          Who uses the Platform Portal — and where to start
+        </span>
+        <span className="font-mono text-[11px] text-[var(--color-accent-text)]">
+          4 team perspectives
+        </span>
+      </div>
+
+      <div className="schematic-grid p-5 sm:p-6">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {roles.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.role}
+                href={item.href}
+                className="group flex h-full flex-col justify-between gap-5 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-bg-canvas)]/95 p-4 motion-stage hover:border-[var(--color-accent-solid)] hover:bg-[var(--color-bg-inset)]"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[var(--color-accent-border)] bg-[var(--color-accent-subtle)] text-[var(--color-accent-text)]">
+                      <Icon className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                    </span>
+                    <span className="rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-text-tertiary)]">
+                      {item.focus}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-base font-semibold tracking-[-0.015em] text-[var(--color-text-primary)] group-hover:text-[var(--color-accent-text)]">
+                      {item.role}
+                    </h3>
+                    <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                      {item.actions.map((action) => (
+                        <li key={action} className="flex items-start gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent-solid)]"
+                          />
+                          <span>{action}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 border-t border-[var(--color-border-subtle)] pt-3 text-xs font-medium text-[var(--color-accent-text)]">
+                  <span>Open {item.guideLabel}</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-0.5"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+export function BeforeAfterDiagram() {
+  const beforeItems = [
+    {
+      title: "Scattered emails & chat threads",
+      detail: "Approvals hide in long message histories with no single source of truth.",
+      icon: MailWarning,
+    },
+    {
+      title: "Manual launch checklists",
+      detail: "Steps are easy to skip under deadline pressure, causing avoidable surprises.",
+      icon: ClipboardList,
+    },
+    {
+      title: "Passwords passed around privately",
+      detail: "Sensitive keys end up copied into documents, spreadsheets, or direct messages.",
+      icon: EyeOff,
+    },
+    {
+      title: "Unclear live status",
+      detail: "Teams ask around to find out what actually launched, who approved it, or if it works.",
+      icon: FileWarning,
+    },
+  ];
+
+  const afterItems = [
+    {
+      title: "Automatic safety checks",
+      detail: "Every update is screened for permissions, rules, and readiness before going live.",
+      icon: ShieldCheck,
+    },
+    {
+      title: "Locked encrypted vault",
+      detail: "Passwords and sensitive settings stay sealed inside one protected vault.",
+      icon: Lock,
+    },
+    {
+      title: "Gradual, protected rollout",
+      detail: "Changes reach small groups first, pausing early if live health ever dips.",
+      icon: Layers,
+    },
+    {
+      title: "Full activity record",
+      detail: "One clear timeline shows every request, approval, launch, and rewind permanently.",
+      icon: CheckCircle2,
+    },
+  ];
+
+  return (
+    <figure
+      aria-label="Side-by-side comparison of manual scattered release steps versus one guided path with the Platform Portal"
+      className="my-6 overflow-hidden rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)]"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-inset)] px-4 py-2.5 text-xs">
+        <span className="font-medium text-[var(--color-text-primary)]">
+          Why teams switch: scattered handoffs vs. one guided path
+        </span>
+        <span className="font-mono text-[11px] text-[var(--color-accent-text)]">
+          Before → After
+        </span>
+      </div>
+
+      <div className="schematic-grid p-5 sm:p-6">
+        <div className="grid gap-4 lg:grid-cols-2">
+          {/* Before column — muted neutral-amber */}
+          <div className="flex flex-col gap-3 rounded-lg border border-[var(--color-status-partial-border)] bg-[var(--color-status-partial-bg)] p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--color-status-partial-border)] pb-3">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--color-status-partial-border)] bg-[var(--color-bg-canvas)]/80 text-[var(--color-status-partial-text)]">
+                  <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="font-display text-sm font-semibold text-[var(--color-status-partial-text)]">
+                    Before: Manual scattered steps
+                  </p>
+                  <p className="text-[11px] text-[var(--color-text-secondary)]">
+                    Slow handoffs, higher stress, harder to audit
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <ul className="space-y-2.5">
+              {beforeItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li
+                    key={item.title}
+                    className="flex items-start gap-3 rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)]/85 p-3"
+                  >
+                    <Icon
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-status-partial-text)]"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[var(--color-text-primary)]">
+                        {item.title}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                        {item.detail}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* After column — crisp emerald */}
+          <div className="flex flex-col gap-3 rounded-lg border border-[var(--color-accent-border)] bg-[var(--color-accent-subtle)] p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--color-accent-border)] pb-3">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--color-accent-border)] bg-[var(--color-bg-canvas)]/90 text-[var(--color-accent-text)]">
+                  <Sparkles className="h-4 w-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="font-display text-sm font-semibold text-[var(--color-accent-text)]">
+                    With the platform: One guided path
+                  </p>
+                  <p className="text-[11px] text-[var(--color-text-secondary)]">
+                    Predictable launches, built-in safety, calm operations
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <ul className="space-y-2.5">
+              {afterItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li
+                    key={item.title}
+                    className="flex items-start gap-3 rounded-md border border-[var(--color-accent-border)]/70 bg-[var(--color-bg-canvas)]/92 p-3"
+                  >
+                    <Icon
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent-text)]"
+                      strokeWidth={1.85}
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[var(--color-text-primary)]">
+                        {item.title}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                        {item.detail}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
       </div>
     </figure>

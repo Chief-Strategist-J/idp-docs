@@ -38,6 +38,40 @@ Most daily work happens on the **Console** tab of **Infrastructure as code**, wi
 | 7 | **Infrastructure as code → Console → Managed resources**, savings alerts, and drift alerts | Review the listed resources, savings banners, and drift notices. | Keeps cloud spend accurate and catches outside edits—especially security-relevant ones, highlighted in red. | Click **Accept saving** on any savings banner to apply the recommendation. On drift alerts, choose **Codify** (keep the change in your blueprint) or **Revert** (restore the previous blueprint state). |
 | 8 | **Settings** tab (6 settings) | **Cost increase requiring approval (United States Dollars)** (default 500), **Default monthly budget (United States Dollars)** (default 5000), **Budget warning threshold ratio** (default 0.8, meaning 80%), **Required approvers for data store changes** (default 2), **Execution plan expiration window (seconds)** (default 14400, or 4 hours), and **Drift check interval (seconds)** (default 21600, or 6 hours). | Summarizes default cost limits, extra approval rules for sensitive data stores, how long preview plans stay valid before expiring, and how often drift checks run. | Browser-only defaults appear in the **Settings** tab; use the **Console** budget card (step 6) to save your team's live monthly budget and approval threshold. |
 
+## Real-world example
+
+An analytics team asks for a larger cloud storage blueprint ahead of quarterly reporting. Before changing anything live, the lead runs Preview plan on Infrastructure as code and spots both the monthly cost delta and a Budget warning badge on the cost posture banner. Because the increase exceeds the team's approval threshold, the run pauses until a second reviewer clicks Approve; later that month, when an unexpected outside change hits a security setting, a red drift alert lets the team click Revert right from the Console to restore the approved blueprint.
+
+## What happens if something pauses or fails?
+
+```mermaid
+flowchart TD
+    A["Select module inputs and run Preview plan"] --> B{"Policy checks pass?"}
+    B -->|"No"| C["Adjust size, region, or module settings"]
+    C --> A
+    B -->|"Yes"| D{"Preview plan still valid before expiry?"}
+    D -->|"No"| A
+    D -->|"Yes"| E["Click Create run"]
+    E --> F{"Needs budget or reviewer approval?"}
+    F -->|"Yes"| G["Waits for reviewer Approve click or Cancel"]
+    G --> H["Resources updated and tracked"]
+    F -->|"No"| H
+    H --> I{"Outside drift detected later?"}
+    I -->|"Yes"| J["Choose Codify to keep or Revert to restore"]
+    I -->|"No"| K["Review savings banners when available"]
+```
+
+## Frequently asked questions
+
+**Does running Preview plan bill us or change anything in the cloud?**
+No. Preview plan only estimates what would be added, changed, or removed, projects the monthly cost difference, and runs policy checks without touching live resources.
+
+**Why can I not approve a new cloud connection that I just created?**
+A second platform administrator must approve every cloud connection under Waiting for approval so no single person can quietly link an unreviewed cloud account.
+
+**What is the difference between Codify and Revert on a drift alert?**
+Codify accepts the outside change and brings your saved blueprint up to date, while Revert undoes the outside change to match the previously approved blueprint.
+
 ## Common mistakes & troubleshooting
 
 - **Cannot register an IaC repository:** Only **GitHub** and **GitLab** connections that are active and permitted to write branches appear as usable. If you see a warning that no active connection was found, connect GitHub or GitLab first in Source control integration, then click **Verify connections**.

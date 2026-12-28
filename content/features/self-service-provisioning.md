@@ -42,6 +42,36 @@ Use the **Console** tab (or the quick **Connect Infra** menu in the top bar for 
 
 Click **Connect Infra** in the top bar from any screen to open this quick panel, switch between **Google (GCP)**, **AWS**, and **ArgoCD**, enter your Google Cloud project details and write-only credential, and click **Open Self-service provisioning** when you are ready to launch resources.
 
+## Real-world example
+
+A new product squad needs a hardened cluster for a document-search service without waiting days on manual infrastructure tickets. Their lead saves the team's Google Cloud connection through Self-service, launches a cluster with private networking and automatic backups enabled from the start, and binds a Workload Identity tagged with the team's owner and cost center. At the end of the quarter, she runs Reconcile ledger to spot two orphaned cloud resources from retired experiments and cleans them up before the next bill closes.
+
+## What happens if something pauses or fails?
+
+```mermaid
+flowchart TD
+    A["Open Self-service Console"] --> B{"Valid Google Cloud connection saved?"}
+    B -->|"No"| C["Complete all five fields and click Save GCP connection"]
+    C --> A
+    B -->|"Yes"| D["Provision hardened cluster or Workload Identity"]
+    D --> E["Click Validate posture on cluster row"]
+    E --> F{"Posture compliant?"}
+    F -->|"Yes"| G["Ready for workloads"]
+    F -->|"No"| H["Non-compliant or Degraded — review drift count and fix"]
+    G --> I["Run Reconcile ledger to spot Orphaned items"]
+```
+
+## Frequently asked questions
+
+**Why does the credential field look empty when I come back to the form later?**
+For security, the credential is write-only and stored directly inside Secrets Management. The portal never displays it again; you only need to re-enter it when updating the connection.
+
+**Why does Workload Identity ask for an Owner and Cost center?**
+Tagging ownership and billing up front makes it clear who maintains each cloud permission and which budget covers it—avoiding mystery charges months later.
+
+**Can we set up Amazon Web Services from the quick Connect Infra popover?**
+Not yet. The quick popover currently handles Google Cloud setup only; use Connectors under Infrastructure to set up federated Amazon Web Services or Microsoft Azure connections.
+
 ## Common mistakes & troubleshooting
 
 - **Cluster provisioning blocked before saving a connection:** You must save a valid **Google Cloud Platform connection** first. If you see an orange warning banner, fill in all five fields—including positive whole numbers for **Poll interval (seconds)** and **Operation timeout (seconds)**—and click **Save GCP connection**.

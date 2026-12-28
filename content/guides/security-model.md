@@ -22,6 +22,31 @@ flowchart TD
     E --> F["Save permanent entry in activity log"]
 ```
 
+> **Real-world example:** Picture a new analyst who needs to check customer invoice reports without ever seeing the company's private bank connection password. The platform verifies the analyst's role, allows the reporting task to run using a temporary sealed label from the vault, keeps the real password completely hidden from every screen and message, and writes down that the approved task ran.
+
+## How passwords stay locked during authorized work
+
+Other parts of the platform never copy private passwords into their own notes. Instead, they pass a sealed reference label so authorized work finishes smoothly while sensitive items remain locked inside the vault:
+
+```mermaid
+sequenceDiagram
+    actor Person as "Authorized Team Member"
+    participant Portal as "Platform Front Door"
+    participant Access as "Permission Check"
+    participant Vault as "Encrypted Vault"
+    participant Task as "Approved Task"
+    participant Log as "Activity Log"
+    Person->>Portal: "Requests a task that needs a protected password"
+    Portal->>Access: "Checks role, workspace, and active account status"
+    Access-->>Portal: "Confirms permission for this exact task"
+    Portal->>Vault: "Sends sealed reference label instead of plain password"
+    Vault->>Vault: "Verifies request matches approved task scope"
+    Vault-->>Task: "Lends temporary access directly inside locked boundary"
+    Task-->>Portal: "Completes work without revealing or saving the password"
+    Portal->>Log: "Records who asked, what ran, and when"
+    Portal-->>Person: "Shows finished result with sensitive details hidden"
+```
+
 ## 1. Right person, right place
 
 - [Sign-in and accounts](/docs/features/identity-integration) confirm who is making a request and immediately honor suspended accounts.

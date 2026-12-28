@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Activity, Compass, ShieldCheck } from "lucide-react";
+import { ArrowRight, Compass, GitCompareArrows, ShieldCheck, Users } from "lucide-react";
 import {
-  OperationsHealthDiagram,
+  BeforeAfterDiagram,
   PlatformOverviewDiagram,
   SafetyCheckpointsDiagram,
+  TeamRolesDiagram,
 } from "./visual-diagrams";
 import { cn } from "@/lib/utils";
 
@@ -20,20 +21,28 @@ const WALKTHROUGHS = [
     icon: Compass,
   },
   {
+    id: "before-after",
+    label: "2. Before vs. After",
+    subtitle: "Scattered manual handoffs compared with one guided path",
+    href: "/docs/guides/architecture",
+    cta: "Read how it fits together",
+    icon: GitCompareArrows,
+  },
+  {
     id: "safety",
-    label: "2. Safety checkpoints",
+    label: "3. Safety checkpoints",
     subtitle: "How permissions, rules, and vault locks stop mistakes early",
     href: "/docs/guides/security-model",
     cta: "Read safety & trust guide",
     icon: ShieldCheck,
   },
   {
-    id: "health",
-    label: "3. Steady operations",
-    subtitle: "Live visibility, automatic capacity, and calm recovery",
-    href: "/docs/guides/deployment-pipeline",
-    cta: "Read release flow guide",
-    icon: Activity,
+    id: "roles",
+    label: "4. Who uses what",
+    subtitle: "Tailored starting guides for every role on the team",
+    href: "/docs/guides/quick-start",
+    cta: "Read quick start guide",
+    icon: Users,
   },
 ] as const;
 
@@ -49,7 +58,7 @@ export function VisualWalkthroughTabs() {
             Visual walkthroughs
           </h2>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-            Switch between the three core flows to understand the full platform without endless scrolling.
+            Switch between the four core views to understand the full platform without endless scrolling.
           </p>
         </div>
 
@@ -66,7 +75,7 @@ export function VisualWalkthroughTabs() {
       <div
         role="tablist"
         aria-label="Core visual walkthroughs"
-        className="grid gap-2.5 md:grid-cols-3"
+        className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4"
       >
         {WALKTHROUGHS.map((tab) => {
           const Icon = tab.icon;
@@ -116,8 +125,9 @@ export function VisualWalkthroughTabs() {
       {/* Active visual panel */}
       <div role="tabpanel" aria-label={current.label} className="[&>figure]:my-0">
         {activeId === "overview" && <PlatformOverviewDiagram />}
+        {activeId === "before-after" && <BeforeAfterDiagram />}
         {activeId === "safety" && <SafetyCheckpointsDiagram />}
-        {activeId === "health" && <OperationsHealthDiagram />}
+        {activeId === "roles" && <TeamRolesDiagram />}
       </div>
     </div>
   );

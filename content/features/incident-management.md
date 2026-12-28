@@ -35,6 +35,36 @@ flowchart LR
 - **Incidents list appears empty:** Make sure you are signed in. An empty list means no incidents are currently recorded for your organization.
 - **Escalation delay does not notify responders automatically:** Values entered on the **Settings** tab are currently saved in your browser only and are not yet enforced by an automated paging system.
 
+## Real-world example
+
+During a Monday morning operations briefing, service owner Rosa opened **Incidents** to verify whether any unresolved disruptions remained from the weekend. Reviewing the live **Incidents** list on the **History** tab confirmed all clear in seconds, saving the team from searching across chat threads. Afterward, the team documented their target **Escalation delay** so new on-call responders know how soon a backup teammate should be paged if an alert goes unanswered.
+
+## What happens if something pauses or needs review?
+
+```mermaid
+flowchart TD
+    A["Open Incidents screen"] --> B{"Incident list answering normally?"}
+    B -->|"No"| C["Verify sign-in and recheck status banner"]
+    C --> D{"Still unavailable?"}
+    D -->|"Yes"| E["Escalate to platform operations team"]
+    D -->|"No"| F["Review Incidents list on History tab"]
+    B -->|"Yes"| F
+    F --> G{"Need to declare major failover outage?"}
+    G -->|"No"| H["Track status and coordinate responders"]
+    G -->|"Yes"| I["Open Disaster recovery to declare incident"]
+```
+
+## Frequently asked questions
+
+**Where do I go if I need to actively declare a major outage right now?**
+This screen currently offers a read-only **Incidents** history view rather than a live declaration form. For a major outage requiring region switchover, open **Disaster recovery** and use the **Incident declaration & failover** panel.
+
+**Does an empty list mean monitoring is broken?**
+Not necessarily. First check the readiness banner at the top of the screen; if it shows the platform is answering normally, an empty list simply means no incidents are recorded for your organization right now.
+
+**If I lower the Escalation delay on the Settings tab, will backup staff be paged faster?**
+No. That preference is currently saved in your browser only as a documented team target and is not yet wired to an automated paging service.
+
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for Outage and alert coordination](/screenshots/portal-incident-management.png)

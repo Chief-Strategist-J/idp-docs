@@ -40,6 +40,38 @@ flowchart TD
 - **Waiver expires unexpectedly:** Waivers created from this screen last 14 days automatically. Before the deadline passes, rebuild the package with a fix or submit a renewed waiver with updated **Compensating controls**.
 - **Scanner shows Off in the top bar:** If *Self-hosted* or *Cloud GCP* reads *Off*, switch **Scanner mode** to *Default* when assessing an image, or ask your platform administrator to finish connecting that scanner.
 
+## Real-world example
+
+Before a major seasonal campaign, the storefront team tested a new software package on **Image security** and received a blocked verdict due to a high-severity flaw. Using **Filter by digest**, security analyst Jordan checked which running workloads already used that version and clicked **Quarantine** to prevent new copies from launching. Because the upstream fix was due five days later, the team filed a documented 14-day waiver with compensating controls so leadership had full visibility until the patched package rolled out.
+
+## What happens if something pauses or needs review?
+
+```mermaid
+flowchart TD
+    A["Assess software package"] --> B{"Admitted by scanner checks?"}
+    B -->|"Yes"| C["Allow release and track in inventory"]
+    B -->|"No"| D{"Scanner unavailable or stale?"}
+    D -->|"Yes"| E["Switch to Default scanner or trigger rescan"]
+    E --> A
+    D -->|"No"| F{"Immediate fix available?"}
+    F -->|"Yes"| G["Quarantine digest and rebuild package"]
+    F -->|"No"| H["Submit 14-day waiver with mitigations"]
+    H --> I{"Reviewer approves exception?"}
+    I -->|"Yes"| J["Run temporarily until waiver expires"]
+    I -->|"No"| G
+```
+
+## Frequently asked questions
+
+**What is the difference between quarantining a package and creating a waiver?**
+Quarantining stops future launches of a known-bad version right away. A waiver is a short-term, approved exception lasting 14 days that documents why a fix must wait and what safety measures reduce the risk in the meantime.
+
+**What happens when a 14-day vulnerability waiver reaches its expiration date?**
+The exception expires automatically so temporary deferrals never turn into forgotten permanent risks. Your team must either ship a fixed version before the deadline or submit a newly approved waiver with updated mitigations.
+
+**Do we need every scanner badge to show active before checking a package?**
+No. If a specialized scanner shows Off, you can run checks with the Default scanner mode while your platform administrator finishes connecting the optional scanner.
+
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for Safety checks for software packages](/screenshots/portal-image-security.png)

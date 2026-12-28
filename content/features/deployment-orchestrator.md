@@ -91,6 +91,38 @@ Below the three tabs, the **Application deployments** section lets teams complet
 3. **3. Deploy:** Choose the **Environment**, enter image details, **Replicas**, **Strategy** (**Rolling** or **Recreate**), optional ports, CPU/memory, health checks, start command, reason, and (for Kubernetes) **Join the service mesh** and network fields, then click **Deploy**.
 4. **Pending approvals:** Any deployment waiting on review appears in the **Pending approvals** table above, where reviewers can click **Approve** or enter a **Reason for rejection** and click **Reject**.
 
+## Real-world example
+
+Priya's billing team needs to ship an invoice reminder update before the end of the month. On the Deploy tab, she confirms the readiness bar is green, selects the exact repository, branch, and commit, chooses a saved strategy plan, and clicks Deploy service. When the first test launch stops midway through the 4-stage pipeline, the Everything to fix summary highlights a missing setting in plain English—she corrects it, re-runs the launch, and watches the service go live with a clickable endpoint. A week later, another teammate uses Run History to compare versions and verify every release in one place.
+
+## What happens if something pauses or fails?
+
+```mermaid
+flowchart TD
+    A["Start launch on Deploy tab"] --> B{"All critical requirements ready?"}
+    B -->|"No"| C["Expand Show details, fix item, and Save"]
+    C --> B
+    B -->|"Yes"| D["Run 4-stage Build & Run Process"]
+    D --> E{"Live updates still active?"}
+    E -->|"No"| F["Click Resume live updates or Refresh runs"]
+    F --> D
+    E -->|"Yes"| G{"All 4 stages passed?"}
+    G -->|"Yes"| H["Service live — View in Kubernetes or open endpoint"]
+    G -->|"No"| I["Open Everything to fix and Build logs"]
+    I --> J["Fix issue and launch again, or roll back in Run History"]
+```
+
+## Frequently asked questions
+
+**Does clicking Deploy service immediately replace what customers see?**
+Not in one blind jump if you choose a strategy plan. The platform runs all four stages step by step and moves traffic according to your selected plan, keeping the previous release history ready if you need to undo it.
+
+**Why does the screen block or warn me when a requirement says Needs attention?**
+It prevents you from waiting through a full build only to hit a predictable failure at the end. Checking and saving those prerequisites up front turns a long troubleshooting loop into a quick fix before launch.
+
+**Can we re-run an older version without digging through old code?**
+Yes. Open Run History, find any completed release marked Ready, and click Deploy this version again—or pick Roll back to the previous good version to compare what is running now with what will be restored and record your reason.
+
 ## Common mistakes & troubleshooting
 
 - **No repositories or services showing up:** Repositories must be registered under **Source control** before they appear in **1. Source & Service**. If a commit shows no Dockerfile or Compose service, pick a different branch or commit that contains one.

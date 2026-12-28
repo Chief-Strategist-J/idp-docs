@@ -59,6 +59,37 @@ On the **Settings** tab, choose your preferred **Enforcement mode** and enter ho
 - **Audit scan shows no meaningful workload:** **Run audit scan** evaluates the **Namespace**, **Workload ID**, and **Resource manifest JSON** currently filled in inside the **Admission evaluation** card at the bottom of the screen. Fill those in first before clicking **Run audit scan**.
 - **A new policy blocks too many teams at once:** Start new policies in *DRAFT* or *AUDIT* stage, run checks first, and only click **Promote to Deny** once false positives are cleared. If a live rule disrupts teams, click **Rollback** immediately.
 
+## Real-world example
+
+Governance lead Arun wanted to require every production workload to declare clear ownership details without surprising teams during a busy release week. He created the rule in **Draft**, moved it through **Audit** and **Warn** while running **Run audit scan** to catch missing fields early, and helped two teams resolve their violations using the preview check under **Admission evaluation**. Only one legacy tool needed extra time, so Arun granted a documented 7-day exception and safely promoted the rule to **Deny** with zero unplanned outages.
+
+## What happens if something pauses or needs review?
+
+```mermaid
+flowchart TD
+    A["Workload checked against rules"] --> B{"Violation detected?"}
+    B -->|"No"| C["Admission allowed"]
+    B -->|"Yes"| D{"Rule stage set to Deny?"}
+    D -->|"No"| E["Log audit finding or warning only"]
+    D -->|"Yes"| F["Block launch and alert team"]
+    F --> G{"Blocks many legitimate teams?"}
+    G -->|"Yes"| H["Admin clicks Rollback to safe state"]
+    G -->|"No"| I{"Needs short-term delay?"}
+    I -->|"No"| J["Fix workload and resolve violation"]
+    I -->|"Yes"| K["Grant 7-day exception with justification"]
+```
+
+## Frequently asked questions
+
+**How can we introduce a strict company rule without breaking active projects?**
+Always start in Draft or Audit mode so you can measure what would fail without stopping anyone. Advance to Warn to give teams time to fix findings, and switch to Deny only after surprises are cleared.
+
+**How long do policy exceptions last, and who sees them?**
+Exceptions granted from this screen last 7 days and require a clear justification and named approver. Expired exceptions can be cleaned up anytime with **Reconcile exceptions** so waivers never linger unnoticed.
+
+**What should we do if an active rule accidentally blocks an urgent release?**
+An administrator can click **Rollback** on that rule to immediately return it to a non-blocking state while the team investigates, or grant a narrow 7-day exception for the single affected workload instead of weakening the rule for everyone.
+
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for Automated company rules](/screenshots/portal-policy-as-code.png)

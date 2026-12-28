@@ -57,6 +57,38 @@ Open **Settings** and use **Find in 23 settings...** to review the **When to rol
 
 ![Automated rollback Settings tab showing the filter box and When to roll back threshold controls with allowed limits](/screenshots/step-rollback-2-settings.png)
 
+## Real-world example
+
+Ten minutes after a full release of an order-tracking update, customer support notices delayed status emails. The on-call manager opens Automated rollback, selects the latest deployment, checks Running now side by side with Will be restored, and confirms the older version can safely read newer data. After clicking Confirm rollback, traffic moves back to the proven version right away; once the revert pull request merges and syncs, she confirms the revert is live and resets the safety breaker with the root cause documented for the post-incident review.
+
+## What happens if something pauses or fails?
+
+```mermaid
+flowchart TD
+    A["Select failing deployment on Roll back now"] --> B{"Earlier good version available?"}
+    B -->|"No"| C["Deploy a fixed version forward instead"]
+    B -->|"Yes"| D{"Rolling back after full release?"}
+    D -->|"Yes"| E["Confirm old version can read newer data"]
+    D -->|"No"| F["Proceed with canary rollback checks"]
+    E --> G["Click Roll back and Confirm rollback"]
+    F --> G
+    G --> H["Move traffic back and open revert pull request"]
+    H --> I{"Revert merged and rollout healthy?"}
+    I -->|"No"| J["Keep investigating while release freeze stays active"]
+    I -->|"Yes"| K["Confirm revert is live and Reset breaker with root cause"]
+```
+
+## Frequently asked questions
+
+**Why do we have to confirm that the old version can read data written by the new one?**
+Rolling back software after a full release does not undo customer data already saved. That check prevents an older version from crashing or misreading newer records once traffic returns to it.
+
+**Why are fresh deployments still paused even after customers look healthy?**
+A safety freeze intentionally stays active until someone closes the recovery loop by clicking Reset breaker and recording the root cause. That stops another team from accidentally re-deploying the same broken change before the lesson is captured.
+
+**What if a release fails on its very first deployment?**
+Because there is no earlier good version to restore, the portal flags that a rollback target is unavailable. In that situation, the fastest safe path is to ship a corrected version forward.
+
 ## Common mistakes & troubleshooting
 
 - **Roll back button stays disabled:** Check three things: you are signed in, a **Reason** is selected, and (for **After full release**) the switch **The old version can read data written by the new one** is turned on.

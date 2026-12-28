@@ -42,6 +42,35 @@ flowchart LR
 4. **Apply the sync:** When ready to update the live app, turn **Dry run** off (only turn **Prune orphaned resources** on if you are sure removed items should be deleted) and click **Trigger sync**.
 5. **Promote across rings:** When rolling out a verified revision across multiple environments, use **Fleet ring rollout**, starting with **CANARY** before moving to **STAGING**, **PROD_WAVE_1**, and **PROD_WAVE_2**.
 
+## Real-world example
+
+After a weekend incident where an on-call teammate made a temporary manual tweak to a payment notification app, the operations lead opens GitOps Reconciliation on Monday morning and spots a Drift detected badge in the table. She clicks Drift diff to see how many items differ from the approved setup, runs Trigger sync with Dry run switched on to preview the fix safely, and then applies the sync with pruning turned off. The app returns cleanly to Synced and Healthy with no accidental deletions.
+
+## What happens if something pauses or fails?
+
+```mermaid
+flowchart TD
+    A["Trigger sync or run Fleet ring rollout"] --> B{"Dry run enabled?"}
+    B -->|"Yes"| C["Preview differences with no live changes"]
+    B -->|"No"| D["Compare live app against approved revision"]
+    D --> E{"Sync and health checks pass?"}
+    E -->|"Yes"| F["Marked Synced and Healthy"]
+    E -->|"No"| G["Drift detected, Failed, or Halted"]
+    G --> H["Click Drift diff to inspect gap count"]
+    H --> I["Resolve issue before re-syncing or next ring wave"]
+```
+
+## Frequently asked questions
+
+**Is it safe to click Trigger sync just to see what would change?**
+Yes, as long as Dry run is switched on. Dry run checks and previews what differs without modifying any running application.
+
+**When should we turn on Prune orphaned resources?**
+Only when you are certain that extra items removed from your approved setup are no longer needed. Leaving pruning off by default protects your team from accidentally deleting live resources.
+
+**What does it mean if a fleet ring rollout says Halted: Yes?**
+The rollout stopped on purpose after a wave hit a sync or health problem so the issue would not spread into later production waves. Fix the flagged cluster first, then continue to the next ring.
+
 ## Common mistakes & troubleshooting
 
 - **Unexpectedly deleting live items:** Leave **Prune orphaned resources** switched off unless you have confirmed that removed resources are no longer needed. Always run with **Dry run** enabled first when unsure.

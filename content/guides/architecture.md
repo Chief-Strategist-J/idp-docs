@@ -25,6 +25,31 @@ flowchart TD
     C --> H
 ```
 
+> **Real-world example:** Think of updating an online store banner for a weekend promotion. The store manager submits the change through the front door, the safety room checks that the manager is approved and no private keys are exposed, the launch room quietly puts the new banner live, and the live care room watches visitor speed and records the approval in the permanent book.
+
+## Following one approved change from start to finish
+
+Every piece stays in its own lane and hands off the baton cleanly:
+
+```mermaid
+sequenceDiagram
+    actor Member as "Team Member"
+    participant Door as "Front Door"
+    participant Check as "Safety Check"
+    participant Launch as "Launch"
+    participant Care as "Live Care"
+    Member->>Door: "Submits an approved update for launch"
+    Door->>Door: "Confirms identity and workspace access"
+    Door->>Check: "Sends update for review before anything changes"
+    Check->>Check: "Inspects rules, package safety, and locked vault labels"
+    Check-->>Door: "Returns green light and sealed plan"
+    Door->>Launch: "Starts guided step-by-step rollout"
+    Launch->>Launch: "Opens updated service smoothly to visitors"
+    Launch-->>Care: "Shares live status and release tracking number"
+    Care->>Care: "Watches health, tracks cost, and saves activity note"
+    Care-->>Member: "Reports steady live service and complete history"
+```
+
 ## Main building blocks
 
 | Part of the platform | Everyday role |

@@ -40,6 +40,36 @@ flowchart LR
 - **No temporary grant table appears:** The grants table stays hidden until at least one grant exists. Click **Request temporary grant** (or check the **History** tab) to confirm active grants.
 - **Changes to access window or timeout settings do not take effect for other users:** Values in the **Settings** tab are currently saved in your browser only. Contact your platform administrator to enforce organization-wide changes.
 
+## Real-world example
+
+During an evening checkout slowdown, on-call engineer Maya opened **Role-Based Access Control** and checked whether her standard Developer role could perform an administrative recovery task. The screen showed Denied with a clear reason, so she clicked **Request temporary grant** to borrow elevated access for that specific namespace without asking anyone for a permanent promotion. Once the slowdown was cleared, she clicked **Revoke** to close the grant right away, and the next morning her manager ran **Analyze least privilege** to confirm no extra permissions lingered.
+
+## What happens if something pauses or needs review?
+
+```mermaid
+flowchart TD
+    A["Submit permission check"] --> B{"Allowed under current role?"}
+    B -->|"Yes"| C["Proceed with task"]
+    B -->|"No"| D{"Urgent short-term work?"}
+    D -->|"No"| E["Ask admin for permanent role review"]
+    D -->|"Yes"| F["Request temporary grant"]
+    F --> G{"Grant approved and active?"}
+    G -->|"Yes"| H["Complete urgent task"]
+    H --> I["Revoke temporary grant"]
+    G -->|"No"| J["Escalate to platform administrator"]
+```
+
+## Frequently asked questions
+
+**Why does the platform prefer temporary grants over permanent roles?**
+Permanent elevated access stays active even when nobody needs it, increasing the risk of accidental changes. Temporary grants give teammates just enough time to resolve an urgent issue and can be revoked immediately afterward.
+
+**What happens if a role hierarchy check or least-privilege review finds an issue?**
+A finding flags overlapping or overly broad permissions so your administrator can tidy up role assignments before they create confusion or compliance gaps. It does not lock you out of your current screen.
+
+**If I adjust the access window or quota on the Settings tab, does it apply to the whole company?**
+No. Those values are currently stored in your browser as reference preferences only. Contact your platform administrator to apply organization-wide rule changes.
+
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for Access permissions](/screenshots/portal-role-based-access-control.png)

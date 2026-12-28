@@ -299,3 +299,140 @@ textarea {
     transition: transform 150ms ease-out;
   }
 }
+
+/* Clean print & PDF export rules — crisp contrast, zero chrome clutter. */
+@media print {
+  @page {
+    margin: 1.4cm;
+  }
+
+  :root {
+    --color-bg-canvas: #ffffff;
+    --color-bg-surface: #ffffff;
+    --color-bg-inset: #f4f6f5;
+    --color-bg-elevated: #ffffff;
+    --color-bg-code: #f4f6f5;
+
+    --color-text-primary: #111827;
+    --color-text-secondary: #374151;
+    --color-text-tertiary: #4b5563;
+    --color-text-on-accent: #ffffff;
+
+    --color-border-subtle: #d1d5db;
+    --color-border-strong: #9ca3af;
+    --color-border-frame: #9ca3af;
+
+    --color-accent-solid: #047857;
+    --color-accent-hover: #065f46;
+    --color-accent-subtle: #ecfdf5;
+    --color-accent-border: #6ee7b7;
+    --color-accent-text: #047857;
+
+    --color-status-ready-bg: #ecfdf5;
+    --color-status-ready-border: #6ee7b7;
+    --color-status-ready-text: #065f46;
+
+    --color-status-partial-bg: #fffbeb;
+    --color-status-partial-border: #fcd34d;
+    --color-status-partial-text: #92400e;
+
+    --color-status-active-bg: #f0fdf4;
+    --color-status-active-border: #86efac;
+    --color-status-active-text: #166534;
+  }
+
+  html {
+    color-scheme: light;
+    overflow: visible !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Hide sticky header, sidebars, footer, overlays, progress bar, and interactive controls */
+  header,
+  footer,
+  aside,
+  dialog,
+  button,
+  .fixed,
+  [aria-label="Documentation navigation"],
+  [aria-label="On this page"],
+  [aria-label="Adjacent documentation pages"],
+  a[href="#main-content"] {
+    display: none !important;
+  }
+
+  /* Collapse doc layout grids so main article spans full page width */
+  main > div > .grid,
+  main > div > div > .grid {
+    display: block !important;
+  }
+
+  article {
+    border: 0 !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .schematic-grid {
+    background-image: none !important;
+  }
+
+  .frame-corner::before,
+  .frame-corner::after {
+    display: none !important;
+  }
+
+  .idp-prose p,
+  .idp-prose ul,
+  .idp-prose ol,
+  .idp-prose blockquote {
+    max-width: none;
+  }
+
+  .idp-prose h1,
+  .idp-prose h2,
+  .idp-prose h3,
+  .idp-prose h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  figure,
+  pre,
+  table,
+  blockquote,
+  img,
+  .mermaid-frame {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .idp-prose img {
+    outline: 1px solid #d1d5db;
+    max-height: 8in;
+    object-fit: contain;
+  }
+
+  svg text {
+    fill: #1f2937 !important;
+  }
+
+  a {
+    color: #047857 !important;
+    text-decoration: underline;
+  }
+
+  * {
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+}

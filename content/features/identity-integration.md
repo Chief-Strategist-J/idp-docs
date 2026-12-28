@@ -58,6 +58,38 @@ Check the **Tokens** and **Sessions** cards on the **Settings** tab to confirm h
 - **Delegated token exchange is rejected:** Double-check that the **Session ID** is currently active (not revoked or expired) and that **Time to Live (seconds)** is between 30 and 3600.
 - **No data loads on the Console tab:** Make sure you are signed in; signed-out visitors only see the sign-in prompt and cannot browse directory records.
 
+## Real-world example
+
+When three new analysts joined the billing team, their accounts synced automatically from the company directory but could not open any platform screens yet. Security reviewer Sam opened **Identity**, triggered reconciliation, approved each pending user account on the **SCIM & WIF** tab, and approved the group-to-role mapping for their department. Later that quarter, Sam pulled the **Audit** tab to show auditors exactly who approved those accounts and when—without digging through email threads.
+
+## What happens if something pauses or needs review?
+
+```mermaid
+flowchart TD
+    A["Directory syncs user or group"] --> B{"Mapping and user approved?"}
+    B -->|"No"| C["Hold in pending approval state"]
+    C --> D["Reviewer verifies request"]
+    D -->|"Approved"| E["Access becomes active"]
+    D -->|"Rejected"| F["Keep access blocked and record event"]
+    B -->|"Yes"| G{"Sensitive action or risky session?"}
+    G -->|"No"| E
+    G -->|"Step-up needed"| H["Require fresh strong verification"]
+    G -->|"Account at risk"| I["Revoke active session immediately"]
+    H --> J["Record outcome in Audit tab"]
+    I --> J
+```
+
+## Frequently asked questions
+
+**Why can a newly hired teammate not sign in right after their company account is created?**
+New accounts synced from your directory pause in pending approval until a reviewer confirms them. Both the user account and their group-to-role mapping must be approved before access turns on.
+
+**What is the difference between Step-up verification and Revoke on an active session?**
+Step-up verification asks the signed-in person to re-confirm their identity with stronger authentication before continuing a sensitive task. Revoke cuts off the session completely and forces them to sign in again from scratch.
+
+**Why do delegated passes for automation expire in under an hour?**
+Short lifetimes limit the damage if an automated task malfunctions or finishes early. Setting a brief window ensures automation only acts for the exact task and time frame someone approved.
+
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for Company sign-in and account status](/screenshots/portal-identity-integration.png)

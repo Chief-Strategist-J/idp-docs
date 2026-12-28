@@ -5,6 +5,7 @@ import { PLATFORM_MODULES } from "@/lib/modules";
 import { PipelineWireframe } from "@/components/pipeline-wireframe";
 import { ModuleDirectory } from "@/components/module-directory";
 import { VisualWalkthroughTabs } from "@/components/visual-walkthrough-tabs";
+import { BeforeAfterDiagram, TeamRolesDiagram } from "@/components/visual-diagrams";
 import { ResumeReading } from "@/components/resume-reading";
 
 export default function HomePage() {
@@ -181,6 +182,50 @@ export default function HomePage() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {/* Instant plain-English story: why it matters & who uses what */}
+      <section className="border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)]">
+        <div className="w-full space-y-10 px-3 py-10 sm:px-5 lg:px-6 lg:py-12">
+          <div>
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
+                  The short version: before and after
+                </h2>
+                <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+                  How one guided path replaces scattered emails, manual checklists, and guesswork.
+                </p>
+              </div>
+              <Link
+                href="/docs/guides/architecture"
+                className="inline-flex items-center gap-1 text-sm font-medium text-[var(--color-accent-text)] hover:underline underline-offset-4"
+              >
+                See how it fits together
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="[&>figure]:my-0">
+              <BeforeAfterDiagram />
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
+                  Pick your starting point by role
+                </h2>
+                <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+                  Jump straight into the guide written for what you care about day to day.
+                </p>
+              </div>
+            </div>
+            <div className="[&>figure]:my-0">
+              <TeamRolesDiagram />
+            </div>
+          </div>
         </div>
       </section>
 

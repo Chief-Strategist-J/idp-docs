@@ -37,6 +37,36 @@ flowchart LR
 - **Settings do not persist across teammates:** Values saved on the **Settings** tab are stored in your browser only and are not yet applied automatically across the platform.
 - **Logs show unavailable or empty:** Confirm you are signed in via the top-right **Sign in** button. If **Logs** still shows an error, ask your platform team to verify the monitoring service is running.
 
+## Real-world example
+
+When customer support reported sporadic sign-in delays on Tuesday morning, shift lead Taylor opened **Observability** to confirm the monitoring feed was healthy and checked the **History** tab for live **Logs**. Spotting that the log source was responding normally ruled out a blind spot right away, allowing the team to focus their investigation on service performance. In the afternoon retrospective, the team also agreed on balanced targets for **Log retention period**, **Metrics scrape interval**, and **Trace sampling rate** so future reviews stay affordable and clear.
+
+## What happens if something pauses or needs review?
+
+```mermaid
+flowchart TD
+    A["Open Observability screen"] --> B{"Top banner shows monitoring ready?"}
+    B -->|"Yes"| C["Inspect live Logs on History tab"]
+    B -->|"No"| D{"Signed in to the portal?"}
+    D -->|"No"| E["Sign in and recheck status"]
+    E --> A
+    D -->|"Yes"| F["Ask platform team to check monitoring health"]
+    C --> G{"Deeper reliability score needed?"}
+    G -->|"No"| H["Share log findings with team"]
+    G -->|"Yes"| I["Open Service Level Objectives screen"]
+```
+
+## Frequently asked questions
+
+**Why do I see Logs here but no charts or trace search box?**
+This screen currently provides live **Logs** on the **History** tab alongside readiness checks and preference fields. Full interactive chart and trace exploration is not yet built into this portal screen.
+
+**How should a manager choose between more detail and lower cost in Settings?**
+Longer log retention, faster scrape intervals, and higher trace sampling make troubleshooting easier but increase storage usage. Start with balanced team defaults and tighten them only where critical services truly need finer detail.
+
+**Do changes on the Settings tab take effect immediately for all teams?**
+No. Those values are currently saved in your browser as reference preferences only and do not automatically reconfigure platform monitoring.
+
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for Live activity and health view](/screenshots/portal-centralized-observability.png)

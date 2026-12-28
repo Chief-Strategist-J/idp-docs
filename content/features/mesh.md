@@ -40,6 +40,38 @@ flowchart LR
 3. **Validate before joining:** Open **Namespaces** and click **Enroll** next to the team namespace you want to add. Review any validation warnings shown inside the popup.
 4. **Confirm and restart workloads:** Check the confirmation box acknowledging that workloads in that namespace must be restarted, then click **Enroll namespace**. Watch the **Pods with sidecar** and **Restart needed** columns to verify every copy picks up the network proxy.
 
+## Real-world example
+
+A loyalty-rewards team notices that checkout requests occasionally stall when talking to their points service, but nobody can tell which handoff is slowing down. After a Platform Admin confirms the shared limits on the Settings tab, the team loads their cluster, enrolls their own namespace after reading the validation findings, and restarts running copies so each pod gains a network proxy. Minutes later, they open the Services tab and Trace ID lookup to follow a single request end to end and spot the exact slow hop.
+
+## What happens if something pauses or fails?
+
+```mermaid
+flowchart TD
+    A["Open Service mesh and load Cluster ID"] --> B{"Shared limits saved on Settings tab?"}
+    B -->|"No"| C["Ask Platform Admin to save all five settings first"]
+    C --> A
+    B -->|"Yes"| D["Click Enroll on an unprotected namespace"]
+    D --> E{"Validation check looks safe?"}
+    E -->|"No"| F["Review findings or check if marked Protected"]
+    E -->|"Yes"| G["Confirm restart requirement and enroll"]
+    G --> H{"All pods show sidecar attached?"}
+    H -->|"No"| I["Restart remaining pods to clear Restart needed"]
+    I --> H
+    H -->|"Yes"| J["Inspect live topology, callers, and Trace ID lookup"]
+```
+
+## Frequently asked questions
+
+**Why do some namespaces have no Enroll or Unenroll button?**
+Critical system spaces are marked Protected so nobody can accidentally alter core platform networking from the self-service screen.
+
+**Why does a namespace still say Restart needed after I enroll it?**
+Enrolling turns on the internal network proxy for newly started copies, while existing running copies keep going until they are restarted to pick up the proxy.
+
+**Can we trace one specific slow customer request without sifting through every service?**
+Yes. Open the Observability tab or Mesh observability page, paste the Trace ID, and click Open trace to view that single request's path step by step.
+
 ## Common mistakes & troubleshooting
 
 - **Other tabs fail to load or show an alert about settings:** Until a Platform Admin saves values for all five fields on the **Settings** tab, reads on the other tabs cannot run. Save the settings first, then reload the cluster.

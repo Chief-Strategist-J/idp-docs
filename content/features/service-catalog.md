@@ -52,6 +52,38 @@ Have an administrator fill in **DNS settings** and click **Save DNS settings** f
 - **Cannot edit records for a Terraform-managed domain:** Domains whose **DNS provider** is *Managed by Terraform* are read-only in the portal. Update those records directly in your Terraform workflow so automated setups stay consistent.
 - **Register or Add domain button is disabled:** Sign in using the top-right **Sign in** button first; registering services and changing domains require an active signed-in session.
 
+## Real-world example
+
+When the customer support team launched a new self-service portal, product lead Nina opened **Service catalog** to register the service with her team's owner email in Production stage. A platform administrator saved the **DNS settings** guardrails once, after which Nina added the custom web address with **Redirect HTTP to HTTPS** turned on, verified ownership, and attached the gateway. In less than an afternoon, the new portal had a verified address and a clear owner listed for everyone in the company to find.
+
+## What happens if something pauses or needs review?
+
+```mermaid
+flowchart TD
+    A["Add service or custom domain"] --> B{"DNS safety limits configured?"}
+    B -->|"No"| C["Pause until admin saves DNS settings"]
+    C --> D["Admin completes safety settings"]
+    D --> E["Continue adding domain"]
+    B -->|"Yes"| E
+    E --> F{"Managed by Terraform?"}
+    F -->|"Yes"| G["Records read-only; update in Terraform"]
+    F -->|"No"| H{"Ownership check verified?"}
+    H -->|"No"| I["Add verification record and re-check"]
+    I --> H
+    H -->|"Yes"| J["Attach gateway and serve secure traffic"]
+```
+
+## Frequently asked questions
+
+**Why can we not edit address-book records directly for some domains?**
+Domains marked as Managed by Terraform are controlled outside the portal to prevent conflicting changes. Update those records inside your Terraform workflow so automated setups stay consistent.
+
+**What does Redirect HTTP to HTTPS protect our customers from?**
+It automatically sends anyone typing an unencrypted web address to the secure version of your site. Keeping it enabled ensures visitor traffic stays protected by default.
+
+**Who should we list as the owner email when registering a new service?**
+Use a shared team email or group address rather than a single person's inbox. That way incident responders and managers can always reach an active owner even when someone is on vacation or changes roles.
+
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for Service Directory](/screenshots/portal-service-catalog.png)

@@ -27,6 +27,20 @@ sequenceDiagram
     Portal-->>Member: "Shares live status and tracking number"
 ```
 
+> **Real-world example:** Maya joined the operations team on Monday and wanted to preview a new welcome page before Friday's announcement. In under 15 minutes, she connected her team's project folder, picked the practice workspace, launched the preview, and watched every safety check turn green — without risking the live customer website or needing anyone to set up special software on her laptop.
+
+## Your first 15 minutes
+
+Here is the calm, realistic pace to expect on your very first visit:
+
+```mermaid
+flowchart LR
+    T1["Minutes 1 to 3 Sign in and connect GitHub"] --> T2["Minutes 4 to 7 Confirm green health and pick project"]
+    T2 --> T3["Minutes 8 to 10 Fill Source, Build, and Target"]
+    T3 --> T4["Minutes 11 to 13 Watch safety checks and approvals"]
+    T4 --> T5["Minutes 14 to 15 Confirm healthy app in practice space"]
+```
+
 ## Before you start
 
 Ask your team lead or operations contact to add your account to the right team group so [Sign-in and accounts](/docs/features/identity-integration) and [Team permissions](/docs/features/role-based-access-control) give you access to the right workspaces. When trying something new, always pick a practice workspace first—[Separate workspaces](/docs/features/environment-management) and [Self-service requests](/docs/features/self-service-provisioning) keep experiments safely away from live customers.
@@ -89,3 +103,14 @@ The notice stating the cluster could not be read only appears because no live ba
 - Read [How a release goes live](/docs/guides/deployment-pipeline) to understand each check along the way.
 - Review [Safety, access, and trust](/docs/guides/security-model) to see how customer data and approvals stay protected.
 - Revisit [How the platform fits together](/docs/guides/architecture) for a high-level view of every building block.
+
+## Common first-time questions
+
+**1. Can I accidentally break the live customer site while practicing?**
+No. Always select a practice workspace during your first try. Practice workspaces stay strictly separated from live customer areas, and live releases also require extra approvals and safety checks before anything changes for visitors.
+
+**2. What should I do if a check pauses or asks for approval?**
+Open the Build and Run Process tab inside Deployments to read the plain-English note next to the paused step. Missing approvals simply wait for a team lead to review and click approve, and missing details tell you exactly what to update before trying again.
+
+**3. Do I need to keep my browser tab open while a launch runs?**
+No. Once you submit a launch, the platform carries out the remaining steps automatically behind the scenes. You can close your laptop and return later to review progress, results, and tracking history inside Deployments.

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Leaf, Menu, X } from "lucide-react";
 import type { SearchEntry } from "@/lib/docs";
+import { GlossaryPanel } from "./glossary-panel";
 import { SearchDialog } from "./search-dialog";
 import { cn } from "@/lib/utils";
 
@@ -65,6 +66,7 @@ export function SiteHeader({ searchEntries }: { searchEntries: SearchEntry[] }) 
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          <GlossaryPanel />
           <SearchDialog entries={searchEntries} />
           <button
             type="button"

@@ -41,6 +41,36 @@ flowchart TD
 - **Lost the one-time override token:** For security, the override token is shown only once immediately after clicking **Issue override**. Copy it right away before refreshing or leaving the page; otherwise, issue a new override.
 - **Confused by parts per million:** Divide the number by 10,000 to read it as a percentage. For example, *999000* equals *99.9%*, and *995000* equals *99.5%*.
 
+## Real-world example
+
+After a bumpy month of customer timeouts, the orders team created a 99.9 percent availability objective on **Service Level Objectives** with freeze mode set to Enforce. When a new feature release approached, they ran **Check gate** and saw the error budget was depleted, so they held back the feature work and focused on reliability fixes instead. Two weeks later, when an urgent payment bug fix had to ship despite the freeze, the manager issued a single-use override token with a clear justification—and generated the **Monthly reliability scorecard** to share exact results with leadership.
+
+## What happens if something pauses or needs review?
+
+```mermaid
+flowchart TD
+    A["Run Error budget gate check"] --> B{"Budget remaining above zero?"}
+    B -->|"Yes"| C["Deployment allowed"]
+    B -->|"No"| D{"Freeze mode set to Enforce?"}
+    D -->|"No"| E["Record warning and allow release"]
+    D -->|"Yes"| F["Deployment blocked"]
+    F --> G{"Urgent fix needs emergency bypass?"}
+    G -->|"No"| H["Hold feature work until reliability recovers"]
+    G -->|"Yes"| I["Issue one-time override token with justification"]
+    I --> J["Copy token immediately and pass gate once"]
+```
+
+## Frequently asked questions
+
+**Does an exhausted error budget stop critical bug fixes and rollbacks forever?**
+No. Teams can classify releases by deployment type and, when an enforced freeze blocks an urgent change, an authorized lead can issue a documented one-time override token that expires automatically and works only once.
+
+**What happens if I forget to copy the override token after creating it?**
+For safety, the token is displayed only once when generated. If you close or refresh the page before copying it, you simply need to issue a fresh override token with a justification.
+
+**Why do monthly scorecards matter to non-technical stakeholders?**
+They summarize how many services met or missed their dependability promises each month in plain counts. That turns reliability debates into objective planning decisions between shipping new features and investing in stability.
+
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for Service reliability goals](/screenshots/portal-slo-management.png)

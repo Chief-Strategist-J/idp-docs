@@ -49,6 +49,37 @@ On the **Settings** tab, look under **Rotation** and enter a **Rotation cadence 
 - **Accidental revocation:** Clicking **Revoke for good** immediately stops every version of that secret and cannot be undone. Double-check the secret **Name** before confirming.
 - **Saving the first secret fails:** Ensure a team owner has completed the **Encryption key** section first with a valid **Key address**.
 
+## Real-world example
+
+After a vendor support specialist left the company, the payments team needed to replace a shared gateway password quickly. Instead of sending the new password over chat, team lead Priya opened **Secrets**, clicked **New value** on the existing entry to store version 2, and verified the service stayed healthy on the updated version. She then used **Revoke for good** on a retired test credential so it could never be reused by mistake.
+
+## What happens if something pauses or needs review?
+
+```mermaid
+flowchart TD
+    A["Attempt to store or rotate secret"] --> B{"Team encryption key set?"}
+    B -->|"No"| C["Pause until owner sets key address"]
+    C --> D["Owner configures encryption key"]
+    D --> E["Save new secret version"]
+    B -->|"Yes"| E
+    E --> F["Value locked and hidden permanently"]
+    F --> G{"Credential compromised or retired?"}
+    G -->|"No"| H["Follow planned rotation cadence"]
+    G -->|"Yes"| I["Confirm Revoke for good"]
+    I --> J["All versions disabled permanently"]
+```
+
+## Frequently asked questions
+
+**Can an administrator reveal a saved password if our team forgets it?**
+No. By design, once a secret is saved its value is permanently hidden to everyone. If you need a known value, store a fresh one using **New value** and update the dependent system.
+
+**What happens to the older version when I save a new value?**
+The new entry becomes the latest active version while the version counter moves up so you have a clear history of rotations. If you want every version to stop working at once, use **Revoke for good**.
+
+**Does changing the rotation cadence on the Settings tab automatically rotate passwords?**
+No. The cadence is currently a browser-only reminder so your team agrees on a regular schedule. Someone still needs to store the replacement value when a rotation is due.
+
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for Safe storage for passwords and keys](/screenshots/portal-secrets-management.png)

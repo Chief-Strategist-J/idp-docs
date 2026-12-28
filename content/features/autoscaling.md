@@ -36,6 +36,35 @@ Use **Console** to test scaling plans before rolling them out, and **Settings** 
 | 5 | **Console → Evaluate plan** button | All required fields above filled in. | Runs all 21 autoscaling invariants without altering your live running cluster. | Shows a **Latest guardrail verdict** card marked **ALLOWED** (0 violations) or **DENIED** with a table listing each violated rule's invariant, code, severity (Page or Warning), and plain explanation. Each run is added to **Evaluation history** for your current session. |
 | 6 | **Settings** tab (2 settings) | **Scaling signal** (metric source evaluated for scaling) and **Maximum replicas** (upper copy-count guardrail). | Records your team's preferred scaling signal and default ceiling. | Saved in your browser only while shared server settings are being connected. |
 
+## Real-world example
+
+Before a major ticket-drop event, an event-platform lead opens Autoscaling to stress-test her scaling plan ahead of time. Her first check comes back Denied with two clear warnings: Scale to zero was still turned on for a customer-facing API, and the budget figures were entered in whole dollars instead of cents. She switches Scale to zero off, corrects the budget to smallest currency units, clicks Evaluate plan again, and walks into the launch with an Allowed verdict and zero violations.
+
+## What happens if something pauses or fails?
+
+```mermaid
+flowchart TD
+    A["Enter workload, bounds, zones, signal, and budget"] --> B["Click Evaluate plan"]
+    B --> C{"All 21 safety rules pass?"}
+    C -->|"Yes"| D["Verdict shows ALLOWED with 0 violations"]
+    C -->|"No"| E["Verdict shows DENIED with Page or Warning table"]
+    E --> F["Fix Scale to zero, zones, signal health, or minor-unit budget"]
+    F --> B
+    D --> G["Logged in session Evaluation history"]
+    G --> H["Check live running scalers under Clusters & Docker"]
+```
+
+## Frequently asked questions
+
+**Does clicking Evaluate plan change how many copies are running in production?**
+No. It runs a safe pre-flight check against the 21 autoscaling rules without modifying your live cluster.
+
+**Why did the plan say our budget was exceeded when we have plenty of money left?**
+Both budget fields expect the smallest currency unit—such as cents rather than whole dollars—so entering 400 is read as 4 dollars instead of 400 dollars.
+
+**Why did my Evaluation history clear after I refreshed the page?**
+Evaluation history only holds checks run during your current browser session. To see live active autoscalers running in your cluster, open Delivery and visit Clusters & Docker under Workloads & events.
+
 ## Common mistakes & troubleshooting
 
 - **Plan denied because of budget numbers:** Both **Projected spend (minor units)** and **Tenant budget (minor units)** use the smallest currency unit (for example, cents rather than whole dollars). Entering 400 instead of 40000 means 4 dollars, not 400 dollars—and if projected spend exceeds your budget, the plan will be denied unless an overrun is approved.

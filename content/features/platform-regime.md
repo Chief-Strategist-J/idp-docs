@@ -37,6 +37,35 @@ flowchart LR
 - **Form rejects Audit retention:** The minimum allowed value for **Audit retention (days, minimum 30)** is 30 days. Enter 30 or higher (for example, 365 for a full year).
 - **Multiple regions not recognized:** Separate each approved region with a comma in **Allowed residency regions (comma-separated)**—for example, two regional names separated by a comma and space.
 
+## Real-world example
+
+Ahead of expanding into Europe, compliance director Elena opened **Regulatory regime** to formalize where customer records could live and how long logs must be kept. She entered the European framework, approved regional boundaries, 365-day audit retention, strict encryption key custody, and recovery targets for Tier 0 and Tier 1 services, then clicked **Register regime**. Within seconds, the updated policy version appeared under **Active regulatory regime** and gave both legal reviewers and engineering leads one shared source of truth.
+
+## What happens if something pauses or needs review?
+
+```mermaid
+flowchart TD
+    A["Submit new regulatory regime"] --> B{"Audit retention at least 30 days?"}
+    B -->|"No"| C["Reject submission and request valid days"]
+    B -->|"Yes"| D{"Regions and custody choices valid?"}
+    D -->|"No"| E["Fix comma-separated regions or selections"]
+    D -->|"Yes"| F{"Leadership agrees on recovery targets?"}
+    F -->|"No"| G["Pause for legal and operations sign-off"]
+    G --> A
+    F -->|"Yes"| H["Activate new version as Active regime"]
+```
+
+## Frequently asked questions
+
+**What does it mean if Active regulatory regime is blank when I first open the page?**
+It means no organization-wide regime policy has been registered yet. Once an authorized leader fills out the form and registers one, it appears immediately on both the **Console** and **History** tabs.
+
+**Why can we not set audit retention lower than 30 days?**
+The platform enforces a 30-day minimum so basic accountability and troubleshooting history are always preserved. Regulated organizations typically choose 365 days or longer to satisfy external auditors.
+
+**What do Recovery Time Objective and Recovery Point Objective mean in plain terms?**
+Recovery Time Objective is the longest acceptable outage duration before service must be back online. Recovery Point Objective is the maximum amount of recent data loss the business can tolerate during a major failure.
+
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for Organization-wide operating rules](/screenshots/portal-platform-regime.png)

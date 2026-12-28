@@ -39,6 +39,35 @@ flowchart LR
 - **Confused by Net minor / Invoice net minor:** Amounts are entered and displayed in *minor currency units* to avoid rounding errors—for example, for *USD*, *10000* represents *USD 100.00*.
 - **Replay or Publish buttons are disabled:** Enter (or first create/fetch) a **Run ID** in the **Inspect, replay, or publish a run (operator)** card so those actions know which run to target.
 
+## Real-world example
+
+At month-end close, finance partner Priya needed to confirm that a USD 10000 cloud invoice split fairly across three product teams without rounding errors or mystery charges. The platform operator ran an allocation for the invoice month, clicked **Replay** to confirm the green **Deterministic replay verified** banner matched the original totals to the penny, and only then clicked **Publish**. Seconds later, all three team leads opened **Published statement lines** and saw the exact finalized amounts tied to their cost centers.
+
+## What happens if something pauses or needs review?
+
+```mermaid
+flowchart TD
+    A["Create monthly allocation run"] --> B{"Totals match invoice with zero violations?"}
+    B -->|"No"| C["Pause and review billing lines and rules"]
+    C --> A
+    B -->|"Yes"| D["Click Replay to double-check math"]
+    D --> E{"Deterministic replay verified?"}
+    E -->|"No"| F["Stop on replay mismatch and escalate to operator"]
+    E -->|"Yes"| G["Operator confirms Publish"]
+    G --> H["Final statement locked for all teams"]
+```
+
+## Frequently asked questions
+
+**Why does the screen display amounts like 10000 instead of USD 100.00?**
+Amounts are recorded in minor currency units such as cents to prevent rounding drift when dividing large shared bills across many teams. For example, 10000 in US cents represents exactly USD 100.00.
+
+**What happens if Replay shows a mismatch alert?**
+Publishing pauses immediately in your workflow so an unverified bill never reaches teams. The operator should inspect the input lines and rule version, fix the discrepancy, and re-run the calculation until Replay verifies an exact match.
+
+**Can a published billing statement be edited later if a team disagrees with a charge?**
+No. Publishing turns a verified run into an official, unchangeable statement so accounting history stays trustworthy. Any correction should be reviewed carefully and handled in a new adjustment or next month's run.
+
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for Spending and cost tracking](/screenshots/portal-cost-allocation.png)

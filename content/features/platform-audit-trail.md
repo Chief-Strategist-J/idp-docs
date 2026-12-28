@@ -37,6 +37,37 @@ flowchart LR
 - **Trying to edit or delete a mistaken entry:** Records in the **Append-only ledger** are permanently immutable by design—no user can alter or remove them. If an action was taken in error, perform the corrective action and both entries will remain visible for accountability.
 - **Empty table after opening the page:** Make sure you are signed in and click **Refresh**. If no events appear, no auditable actions have been recorded for your organization yet.
 
+## Real-world example
+
+During a yearly customer security questionnaire, compliance analyst Devon needed proof of every sensitive permission change from the previous quarter. He opened **Audit trail**, clicked **Load more** to bring in older history, filtered to **Tier 0** and the service name, and immediately verified actor names, timestamps, and outcomes. Seeing the personal-data redaction column clearly marked gave the customer's auditor confidence without exposing private user details.
+
+## What happens if something pauses or needs review?
+
+```mermaid
+flowchart TD
+    A["Review permanent audit event"] --> B{"Found in currently loaded page?"}
+    B -->|"No"| C["Click Load more for older history"]
+    C --> A
+    B -->|"Yes"| D{"Outcome shows failure or denied?"}
+    D -->|"No"| E["Keep as normal evidence record"]
+    D -->|"Yes"| F{"Expected mistake or suspicious activity?"}
+    F -->|"Expected mistake"| G["Perform corrective action as new entry"]
+    F -->|"Suspicious"| H["Escalate timeline to security review"]
+    G --> I["Original and new entries remain permanent"]
+    H --> I
+```
+
+## Frequently asked questions
+
+**Can an administrator edit or delete an entry if someone made a typo or mistake?**
+No. Every entry in the append-only ledger is permanent and tamper-evident so auditors can trust the history. If a mistake happened, perform the corrective action and both records will remain visible in order.
+
+**What does the Personally Identifiable Information Redacted column tell me?**
+It confirms whether sensitive personal details were stripped from the log entry before storage. That allows reviewers to investigate who took an action without accidentally viewing private customer data.
+
+**Why did my keyword search miss a change I know happened last month?**
+The filter box only searches entries already loaded on your screen. Click **Load more** below the table to bring older history into view, then enter your keyword again.
+
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for Permanent activity log](/screenshots/portal-platform-audit-trail.png)

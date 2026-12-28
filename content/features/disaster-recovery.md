@@ -42,6 +42,36 @@ flowchart TD
 - **Cannot initiate failover yet:** **Initiate failover** requires a valid **Incident ID**. Submit the **Declare incident** form right above it first so the ID fills in automatically.
 - **No plans listed in the dropdown:** Create at least one plan using **Create Disaster Recovery plan** before trying to declare an incident.
 
+## Real-world example
+
+Before an annual compliance tabletop exercise, resilience lead Marcus used **Disaster recovery** to document a warm-standby plan linking the primary and recovery regions with clear recovery time and data lag targets. His team walked through **Readiness**, **Live Recovery Point Objective**, **Run drill**, and a controlled **Declare incident** plus **Initiate failover** rehearsal while noting the yellow **Simulated results** banner so nobody confused the walkthrough with real infrastructure movement. The exercise uncovered a missing communication step in their approval checklist weeks before a real emergency could happen.
+
+## What happens if something pauses or needs review?
+
+```mermaid
+flowchart TD
+    A["Start recovery check or drill"] --> B{"Simulated results banner visible?"}
+    B -->|"Yes"| C["Treat outputs as workflow rehearsal only"]
+    B -->|"No"| D["Proceed with live verification"]
+    C --> E{"Readiness and lag within target?"}
+    D --> E
+    E -->|"No"| F["Pause failover and investigate recovery gap"]
+    E -->|"Yes"| G{"Major outage declared with Incident ID?"}
+    G -->|"No"| H["Keep plan documented and rehearsed"]
+    G -->|"Yes"| I["Confirm controlled switchover or failover"]
+```
+
+## Frequently asked questions
+
+**Why does a green Readiness or drill result not prove our live cloud backups work?**
+Look at the yellow **Simulated results** banner at the top of the **Console** tab. No live cloud provider is connected yet, so checks, drills, and failovers currently rehearse the approval workflow rather than verifying or moving real systems.
+
+**Why must someone declare an incident before initiating a failover?**
+Requiring an incident record and evidence link ensures major traffic switches never happen casually or by accident. It also leaves a clear record of who authorized the move and why.
+
+**When should a team choose Switchover instead of Failover?**
+Use Switchover for planned, orderly moves such as scheduled testing or maintenance. Reserve Failover for unexpected emergencies when the primary region can no longer serve customers safely.
+
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for Backup and recovery](/screenshots/portal-disaster-recovery.png)
