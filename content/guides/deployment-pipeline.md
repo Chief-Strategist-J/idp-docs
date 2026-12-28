@@ -1,0 +1,61 @@
+---
+title: How a release goes live
+summary: Follow an update step by step, from the moment a team submits it to steady day-to-day operation.
+order: 3
+updated: 2026-12-28
+---
+
+# How a release goes live
+
+Every update travels through the same five ordered stages overseen by the [Release coordinator](/docs/features/deployment-orchestrator). No stage is skipped, and each one checks its own rules before passing the baton forward.
+
+```mermaid
+flowchart LR
+    A["Stage 1 Confirm identity"] --> B["Stage 2 Safety checks"]
+    B --> C["Stage 3 Careful rollout"]
+    C --> D["Stage 4 Safety net"]
+    D --> E["Stage 5 Ongoing care"]
+```
+
+## Stage 1 — Confirm who is asking
+
+Before the platform touches anything, it verifies who submitted the request, which team workspace it belongs to, and whether that person has permission to act.
+
+- **Capabilities involved:** [Sign-in and accounts](/docs/features/identity-integration), [Team permissions](/docs/features/role-based-access-control), [Operating rules](/docs/features/platform-regime), and [Connecting team work](/docs/features/source-control-integration).
+- **Promise:** If identity or permission cannot be confirmed, the request stops right away.
+
+## Stage 2 — Pre-launch safety checks
+
+Next, automated checkpoints inspect the update for known risks, missing approvals, or readiness problems before anything changes for customers.
+
+- **Capabilities involved:** [Package safety review](/docs/features/image-security), [Safety rules](/docs/features/policy-as-code), [Backup and recovery readiness](/docs/features/disaster-recovery), [Encrypted vault](/docs/features/secrets-management), and [Readiness checks](/docs/features/health-checks).
+- **Promise:** If any check finds a problem, the release halts before going live and shares a clear explanation of what needs attention.
+
+## Stage 3 — Careful rollout
+
+Once safety checks pass, the platform prepares the destination workspace, starts the updated service, and guides customer traffic over smoothly using an automated workflow.
+
+- **Capabilities involved:** [Release coordinator](/docs/features/deployment-orchestrator), [Gradual rollout options](/docs/features/deployment-strategies), [Keeping live systems in sync](/docs/features/gitops-reconciliation), [Private service connections](/docs/features/mesh), [Directing customer traffic](/docs/features/routing), and [Running live services](/docs/features/kubernetes-workload-provisioning).
+- **Promise:** While a gradual rollout is underway, conflicting manual edits are blocked so the transition stays calm and predictable.
+
+## Stage 4 — Safety net and release pause
+
+Right after the new version starts serving customers, the platform watches closely for signs of trouble. If the update behaves unexpectedly, it steps back quickly to protect customers.
+
+- **Capabilities involved:** [Automatic rollback](/docs/features/automated-rollback).
+- **Promise:** During an active recovery, a temporary pause holds back new releases until the service is steady again.
+
+![Continuous health and steady service operations](/images/flow-operations-health.png)
+
+## Stage 5 — Ongoing care and visibility
+
+After a release settles in, day-to-day stewardship takes over so teams can spot trends, plan budgets, and keep customer expectations met.
+
+- **Capabilities involved:** [Automatic capacity adjustment](/docs/features/autoscaling), [Monitoring and visibility](/docs/features/centralized-observability), [Reliability goals](/docs/features/slo-management), [Issue response](/docs/features/incident-management), [Spending visibility](/docs/features/cost-allocation), and [Activity log](/docs/features/platform-audit-trail).
+- **Promise:** Sensitive changes and approvals are saved in a permanent, tamper-resistant activity log.
+
+## What if something goes wrong?
+
+- **Before launch:** The release pauses with a plain-language reason. Nothing in the live environment is changed.
+- **During rollout:** The platform keeps the healthy version running and guides you through rolling back or pausing further releases.
+- **After launch:** Alerts notify the right team, dashboards highlight what changed, and the activity log shows who approved the update and when.

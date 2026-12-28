@@ -1,0 +1,64 @@
+---
+title: Safety, access, and trust
+summary: How the platform protects customer data, manages approvals, safeguards sensitive details, and keeps an honest record.
+order: 5
+updated: 2026-12-28
+---
+
+# Safety, access, and trust
+
+Security is built directly into every step of the platform instead of being added as a final checklist after a launch has already happened. Every request earns its way through clear checkpoints before touching live customer services.
+
+## How every request is checked
+
+```mermaid
+flowchart TD
+    A["Request arrives"] --> B["Confirm identity and permission"]
+    B -->|"Missing or denied"| X["Stop immediately and record attempt"]
+    B -->|"Verified"| C["Check safety rules and package review"]
+    C -->|"Issue found"| Y["Pause release and explain why"]
+    C -->|"Passed"| D["Borrow needed items from encrypted vault"]
+    D --> E["Complete approved action"]
+    E --> F["Save permanent entry in activity log"]
+```
+
+## 1. Right person, right place
+
+- [Sign-in and accounts](/docs/features/identity-integration) confirm who is making a request and immediately honor suspended accounts.
+- [Team permissions](/docs/features/role-based-access-control) decide what each role is allowed to view, request, or approve.
+- **Closed by default:** Think of this like a badge-protected office door. If the badge reader is unsure or offline, the door stays locked until someone verifies access.
+
+## 2. Sensitive details stay locked away
+
+- The [Encrypted vault](/docs/features/secrets-management) stores passwords, access keys, and private certificates inside a locked home with temporary access when needed.
+- Other parts of the platform — including [Connecting team work](/docs/features/source-control-integration) and [Self-service requests](/docs/features/self-service-provisioning) — only point to a sealed reference label instead of copying private details into their own records.
+
+![Automated safety checkpoints before release](/images/flow-approval-safety.png)
+
+## 3. Checkpoints before anything goes live
+
+Before any change reaches customers, automated checkpoints double-check that it meets company expectations:
+
+- [Package safety review](/docs/features/image-security) scans updates for known weaknesses, tracks approved exceptions, and holds back risky items.
+- [Safety rules](/docs/features/policy-as-code) check every proposed change against written guardrails before it is applied.
+- [Operating rules](/docs/features/platform-regime) apply stricter protections to live customer workspaces than to practice workspaces.
+- [Backup and recovery readiness](/docs/features/disaster-recovery) confirms we are prepared before major changes proceed.
+- [Shared foundation setup](/docs/features/infrastructure-as-code) keeps underlying environments consistent and reviewable.
+
+## 4. A permanent, tamper-resistant record
+
+The [Activity log](/docs/features/platform-audit-trail) writes down important events — such as new keys, access requests, denials, and approvals — in a linked record book where entries are only ever added, never quietly erased or rewritten. This makes reviews, compliance checks, and post-launch questions straightforward to answer.
+
+## Common questions, answered plainly
+
+| Common worry | How the platform protects you |
+| --- | --- |
+| What if someone leaves the company? | Suspending their account immediately blocks new requests across the platform. |
+| Could a team accidentally see another team's data? | Each team's records stay isolated in its own protected space. |
+| Could a risky update slip out unnoticed? | Automated safety checkpoints stop the release before it reaches customers. |
+| Can we prove who approved a change months later? | Yes — every approval and key event stays preserved in the activity log. |
+
+## Where to read next
+
+- See where these checkpoints sit in the full launch flow in [How a release goes live](/docs/guides/deployment-pipeline).
+- Walk through your first safe request in the [Getting started guide](/docs/guides/quick-start).
