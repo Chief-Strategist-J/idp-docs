@@ -3,7 +3,7 @@ import Link from "next/link";
 export function SiteFooter() {
   return (
     <footer className="border-t border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)]">
-      <div className="mx-auto flex max-w-[90rem] flex-col gap-4 px-4 py-7 text-sm text-[var(--color-text-secondary)] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div className="flex w-full flex-col gap-4 px-4 py-7 text-sm text-[var(--color-text-secondary)] sm:flex-row sm:items-center sm:justify-between sm:px-5 lg:px-6">
         <div className="min-w-0">
           <p className="font-medium text-[var(--color-text-primary)]">
             Internal Developer Platform

@@ -103,13 +103,21 @@ body {
   border-right: 1.5px solid var(--color-accent-solid);
 }
 
-/* Reading prose optimized for non-technical readability */
+/* Reading prose — fuller readable width without wasting horizontal space */
 .idp-prose {
-  max-width: 72ch;
+  max-width: none;
+  width: 100%;
   color: var(--color-text-primary);
-  font-size: 1rem;
-  line-height: 1.7;
+  font-size: 1.03125rem;
+  line-height: 1.72;
   overflow-wrap: break-word;
+}
+
+.idp-prose p,
+.idp-prose ul,
+.idp-prose ol,
+.idp-prose blockquote {
+  max-width: 78ch;
 }
 
 .idp-prose > * + * {
@@ -239,6 +247,8 @@ body {
 }
 
 .mermaid-frame svg {
+  width: 100%;
+  min-width: 560px;
   max-width: 100%;
   height: auto;
   display: block;

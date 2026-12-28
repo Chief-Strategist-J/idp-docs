@@ -1,42 +1,50 @@
 ---
 title: "App readiness checks"
-summary: "Checks whether the platform and running apps are healthy and ready to serve customers, including their core data connections."
+summary: "Verify live Liveness and Readiness health signals on the History tab and record probe interval and failure threshold targets."
 order: 25
 updated: 2026-12-28
 ---
 
 # App readiness checks
 
-This feature performs quick, ongoing checkups to confirm that the platform itself and individual apps are genuinely ready to handle customer work. Rather than assuming an app is fine just because it is turned on, it checks key supporting systems—including main data storage and fast temporary memory—before giving a green light.
-
-## Why it matters
-
-- **Better customer experience:** Traffic is only trusted to apps that confirm they are truly ready to respond.
-- **Earlier warning signs:** Failing connections to core storage or temporary memory surface before users see broken pages.
-- **Clear operational signals:** Support teams get a simple, honest answer on whether a service is ready or needs help.
+The **Health checks** screen (under **Observability / Health checks**) confirms whether the platform and its running services are alive and ready to accept live traffic. Today this screen does not include a separate interactive console; instead, you can check live **Liveness** and **Readiness** answers on the **History** tab, verify overall status at the top, and record your preferred probe settings under **Settings**.
 
 ## How the flow works
 
 ```mermaid
 flowchart LR
-  A["Readiness check runs"] --> B["Core storage checked"]
-  A --> C["Fast temporary memory checked"]
-  B --> D{"Both healthy?"}
-  C --> D
-  D -->|"Yes"| E["Marked ready for traffic"]
-  D -->|"No"| F["Marked not ready"]
+    A["Open Health checks screen"] --> B["Check readiness timeline"]
+    B --> C["Open History tab"]
+    C --> D["Inspect Liveness and Readiness"]
+    B --> E["Open Settings tab"]
+    E --> F["Set Probe interval and Failures before unhealthy"]
 ```
 
-## Step by step
+## Step-by-step guide
 
-1. The platform initiates a quick readiness check for itself or a running app.
-2. It verifies that the app can reach its main data storage system cleanly.
-3. At the same time, it verifies that fast temporary memory used for quick lookups is responding normally.
-4. If every check passes, the app reports ready; if any check fails, it flags itself as not ready so teams can investigate.
+| Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
+| --- | --- | --- | --- | --- |
+| 1 | Top status banner on **Health checks** | Signed-in session | Quickly confirms whether both health check sources answered properly | Shows green *Ready* when checks pass or flags attention needed if a check fails |
+| 2 | **History** tab → **Liveness** and **Readiness** | Sign in if prompted | Shows the live answers confirming the platform is running (**Liveness**) and ready to handle requests (**Readiness**) | Displays current status results fetched directly from the platform |
+| 3 | **Settings** tab → **Probes** → **Probe interval** | Frequency in seconds between consecutive checks | Balances how fast unhealthy instances are noticed against extra check traffic | Saved in this browser as a team reference |
+| 4 | **Settings** tab → **Probes** → **Failures before unhealthy** | Number of consecutive failed checks before traffic stops going to an instance | Prevents a single brief hiccup from pulling a healthy service out of rotation | Saved in this browser as a team reference |
+| 5 | **Create & Run** tab | No extra input needed | Walks through the checklist for confirming health checks | Points you back to status verification and live checks |
+
+## Common mistakes & troubleshooting
+
+- **Health check shows Unavailable in the header badge:** Open the status banner right below the title to see which of **Liveness** or **Readiness** reported an error, then click **Check again** after the issue is investigated.
+- **No Console tab appears:** That is expected today. **Health checks** provides live read-only status under **History** plus **Settings** and **Create & Run**.
+- **Probe settings do not change real check timing yet:** Values saved under **Settings** are stored in your browser only and do not alter live cluster probe schedules yet.
+
+## Real Platform Portal screen
+
+![Real Platform Portal screen for App readiness checks](/screenshots/portal-health-checks.png)
+
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
 
 ## Current status
 
-Partially available — automated testing still being expanded.
+Partially available in the portal. Live **Liveness** and **Readiness** status checks work on the **History** tab, while an interactive per-service probe console and shared settings storage are not yet built on this screen.
 
 ## Related guides
 

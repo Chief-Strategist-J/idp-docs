@@ -90,6 +90,17 @@ export function MarkdownRenderer({ content, currentSlug }: MarkdownRendererProps
               </div>
             );
           },
+          p({ node, children }) {
+            // Unwrap standalone markdown images so block-level <figure> never nests inside <p>.
+            const hasOnlyImage =
+              node?.children?.length === 1 &&
+              node.children[0].type === "element" &&
+              node.children[0].tagName === "img";
+            if (hasOnlyImage) {
+              return <>{children}</>;
+            }
+            return <p>{children}</p>;
+          },
           img({ src, alt }) {
             if (!src) return null;
             if (typeof src === "string" && src.includes("hero-platform-overview")) {
@@ -102,14 +113,16 @@ export function MarkdownRenderer({ content, currentSlug }: MarkdownRendererProps
               return <OperationsHealthDiagram />;
             }
             return (
-              <figure className="my-6">
+              <figure className="my-7 overflow-hidden rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)]">
                 <img
                   src={src}
                   alt={alt ?? ""}
-                  className="w-full rounded-lg border border-[var(--color-border-subtle)]"
+                  loading="lazy"
+                  decoding="async"
+                  className="block h-auto w-full !my-0 !rounded-none !outline-none"
                 />
                 {alt && (
-                  <figcaption className="mt-2 text-center text-xs text-[var(--color-text-tertiary)]">
+                  <figcaption className="border-t border-[var(--color-border-subtle)] bg-[var(--color-bg-inset)] px-4 py-2.5 text-xs text-[var(--color-text-secondary)]">
                     {alt}
                   </figcaption>
                 )}

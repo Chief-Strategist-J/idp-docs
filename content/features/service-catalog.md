@@ -1,45 +1,70 @@
 ---
 title: "Service Directory"
-summary: "Keeps one trusted list of every service, its custom web addresses, verified web-address records, and entry-point links."
+summary: "Register every service with an owner, manage custom web addresses and domain records, and link verified domains to your entry points."
 order: 13
 updated: 2026-12-28
 ---
 
 # Service Directory
 
-The Service Directory is the master phone book for your organization's software. It keeps a single, trustworthy record of every registered service along with its custom web addresses, verified address-book records, and links to public entry points. Teams can quickly see what exists, who owns it, and which web addresses point to it.
-
-## Why it matters
-
-- **One source of truth:** Stakeholders and teams no longer rely on outdated spreadsheets to find which services exist or which web address belongs where.
-- **Safer web-address changes:** Adding, updating, or removing address records and entry-point links happens with verified access and permission checks.
-- **Clear change history:** Every creation, update, attachment, and removal is announced cleanly so connected tools stay accurate.
+The **Service catalog** screen (under **Developer Experience / Service catalog**) is your organization's single directory of running software. On this screen you can browse and filter every registered service, add new services with an accountable owner, and manage custom web addresses, ownership checks, address-book records, and public entry-point connections.
 
 ## How the flow works
 
 ```mermaid
 flowchart LR
-    A["Team registers service or web address"] --> B["Permission and access verified"]
-    B --> C["Directory record saved"]
-    C --> D["Web address records updated"]
-    D --> E["Entry point linked or unlinked"]
-    E --> F["Updates shared across platform"]
+    A["Open Service catalog"] --> B["Browse or filter services"]
+    B --> C["Register a new service"]
+    C --> D["Add a custom domain"]
+    D --> E["Verify domain ownership"]
+    E --> F["Attach gateway and manage records"]
 ```
 
-## Step by step
+## Step-by-step guide
 
-1. **Register a service or custom address:** An authorized owner adds a service or custom web address to the shared directory.
-2. **Verify access:** The platform confirms the team's permissions and uses verified credentials for updating web-address records.
-3. **Link to an entry point:** Web addresses are connected to—or cleanly detached from—the entry point that welcomes outside visitors.
-4. **Publish the update:** Whenever a record or link is added, changed, or removed, the platform broadcasts the update so every connected view stays in sync.
+| Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
+| --- | --- | --- | --- | --- |
+| 1 | **Console** tab → **Services** section → **Filter services** or **Refresh** | Keyword (name or ID) if searching | Lets you find an existing service and confirm who owns it before adding a duplicate | The list updates to show matching services with their tenant, owner, lifecycle stage, and status |
+| 2 | **Console** tab → **Register a service** → **Register** | **Service ID**, **Display name**, **Owner email**, and **Stage** (*Production*, *Staging*, *Experimental*, or *Deprecated*) | Establishes clear ownership and a consistent name across platform dashboards | The service is saved and appears in the **Services** table |
+| 3 | **Console** tab → **Domains and DNS** → **DNS settings** → **Save DNS settings** *(administrator only)* | **Provider requests per second**, **Route 53 signing region**, **Recheck after (seconds)**, and **Records per check** | Web-address records cannot be updated until these safety limits are configured | The warning banner clears and teams can safely manage domain records |
+| 4 | **Console** tab → **Domains and DNS** → **Add a domain** → **Add domain** | **Hostname**, **Environment**, optional **Application ID**, **Target port**, **DNS provider** (*AWS Route 53*, *Google Cloud DNS*, or *Managed by Terraform*), **DNS zone**, **Cloud connection** (if not managed by Terraform), plus **Primary domain** and **Redirect HTTP to HTTPS** options | Links a friendly web address to your running application and tells the platform which provider holds its records | The new domain appears in the **Domain** selector ready for verification |
+| 5 | **Console** tab → **Domains and DNS** → pick a **Domain** → **Verify ownership** | The verification note shown inside the domain details panel | Confirms your organization controls the web address before traffic or certificates are attached | Once confirmed, the domain status updates and certificate status refreshes |
+| 6 | **Console** tab → **Domains and DNS** → **Gateway ID** → **Attach** (or **Detach**) | Identifier of the mesh gateway serving traffic | Connects the verified web address to the right entry point for incoming visitors | Visitors reaching that web address are routed to your gateway |
+| 7 | **Console** tab → **Domains and DNS** → domain records table → **Add record** / **Edit** / **Delete** | Record **Type** (*A*, *AAAA*, *CNAME*, or *TXT*), **Name**, **TTL (seconds)**, and **Values** (or click **Fill verification record** to pre-fill the ownership check) | Keeps address-book records aligned with where your service runs | Record changes are saved and tracked until confirmed; records managed by Terraform must be changed in your Terraform setup instead |
+| 8 | **Settings** tab → **Owner required** | On or off preference | Lets you decide whether registrations missing an owning team are rejected | Saved in this browser so your team remembers the agreed policy |
+| 9 | **History** tab | Sign in if prompted | Shows the live list of registered **Services** pulled directly from the platform | Displays current catalog entries for review |
+
+### Steps 1 and 2 visual: Browse existing services and register a new one
+
+![Service catalog Console showing the Services list and Register a service form](/screenshots/step-catalog-1-console.png)
+
+Type a name into **Filter services** or click **Refresh** to check whether a service is already listed, then fill in **Service ID**, **Display name**, **Owner email**, and **Stage** and click **Register** so every piece of software has a clear accountable owner. No records are shown here because no live backend is connected during preview capture; real services appear once you sign in to a running platform.
+
+### Steps 3 to 7 visual: Configure domain safety limits and add a custom web address
+
+![Domains and DNS section showing DNS settings and Add a domain form](/screenshots/step-catalog-2-domains.png)
+
+Have an administrator fill in **DNS settings** and click **Save DNS settings** first to clear the yellow warning notice, then complete **Add a domain** with your **Hostname**, **Environment**, **Target port**, **DNS provider**, **DNS zone**, and **Cloud connection** and click **Add domain** to attach a friendly web address. Keeping **Redirect HTTP to HTTPS** turned on helps protect visitors automatically with secure connections.
+
+## Common mistakes & troubleshooting
+
+- **Unable to change domain records:** Check the **DNS settings** form inside **Domains and DNS**. If a yellow notice says no settings exist yet, ask a platform administrator to fill in and click **Save DNS settings** first.
+- **Cannot edit records for a Terraform-managed domain:** Domains whose **DNS provider** is *Managed by Terraform* are read-only in the portal. Update those records directly in your Terraform workflow so automated setups stay consistent.
+- **Register or Add domain button is disabled:** Sign in using the top-right **Sign in** button first; registering services and changing domains require an active signed-in session.
+
+## Real Platform Portal screen
+
+![Real Platform Portal screen for Service Directory](/screenshots/portal-service-catalog.png)
+
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
 
 ## Current status
 
-**Ready to use** — Service registration, custom web-address management, verified address records, and entry-point linking are active.
+Ready to use. Service registration, custom web addresses, ownership verification, gateway linking, and record management are live in the **Console** tab. The **Owner required** option on the **Settings** tab is currently stored in your browser only.
 
 ## Related guides
 
 - [Quick start guide](/docs/guides/quick-start)
 - [Controlled Blueprint Library](/docs/features/service-templates)
 - [Traffic Switch & Web Paths](/docs/features/routing)
-- [Cost allocation](/docs/features/cost-allocation)
+- [Spending and cost tracking](/docs/features/cost-allocation)

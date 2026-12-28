@@ -92,8 +92,8 @@ function SidebarGroup({
   const [open, setOpen] = useState(
     hasActive ||
       group.title === "Start here" ||
-      group.title === "Runbooks & setup" ||
-      group.title === "Feature modules"
+      group.title === "Releasing updates" ||
+      group.title === "Safety & access"
   );
 
   return (
@@ -117,13 +117,14 @@ function SidebarGroup({
 
       {open && (
         <ul className="mt-1.5 space-y-0.5 border-s border-[var(--color-border-subtle)] ps-3">
-          {group.items.map((item) => {
+          {group.items.map((item, idx) => {
             const isExact = item.slug === currentSlug;
             const isModuleMatch =
               item.slug.startsWith("features/") &&
               currentSlug.startsWith("features/") &&
               item.slug.split("/")[1] === currentSlug.split("/")[1];
             const active = isExact || isModuleMatch;
+            const isOrderedGuide = group.title === "Start here";
 
             return (
               <li key={item.slug}>
@@ -138,7 +139,14 @@ function SidebarGroup({
                       : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-inset)] hover:text-[var(--color-text-primary)]"
                   )}
                 >
-                  <span className="min-w-0 truncate">{item.title}</span>
+                  <span className="flex min-w-0 items-baseline gap-2">
+                    {isOrderedGuide && (
+                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--color-accent-text)]">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                    )}
+                    <span className="min-w-0 truncate">{item.title}</span>
+                  </span>
                   {item.subtitle && (
                     <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--color-text-tertiary)]">
                       {item.subtitle.replace(" docs", "")}

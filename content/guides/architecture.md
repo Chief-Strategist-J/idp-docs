@@ -38,6 +38,19 @@ flowchart TD
 | **Event messenger** | Passes timely updates between areas so everyone reacts quickly without slowing down the front desk. |
 | **Live dashboards** | Gather health signals, reliability progress, and cost summaries into one readable view. |
 
+## Real screen preview
+
+![Real Platform Portal screen showing managed hosting and workspace navigation](/screenshots/portal-kubernetes-workload-provisioning.png)
+
+## How each piece hands off to the next
+
+| Stage | Area responsible | Input it expects | What it passes forward |
+| --- | --- | --- | --- |
+| Entry & sign-in | Sign-in, permissions, and operating rules | A person or team submitting a request | A verified identity with approved scope |
+| Safety gate | Package review, safety rules, vault, and readiness | The proposed update and locked credentials | A clear green light or plain list of fixes |
+| Launch & traffic | Release coordinator, hosting, and traffic routing | An approved update ready for visitors | A running service reachable at the right address |
+| Recovery & watch | Rollback guard, live visibility, reliability, and spend | Ongoing performance and change activity | Alerts, steady uptime, and transparent cost reports |
+
 ## Why separate building blocks matter
 
 Instead of tangling every feature into one giant knot, each capability works inside its own clear boundary:

@@ -1,41 +1,51 @@
 ---
 title: "Live activity and health view"
-summary: "Brings activity notes, request journeys, performance alerts, and server health together in one place for fast troubleshooting."
+summary: "Inspect live centralized application logs and document your team's log retention, metrics collection frequency, and request trace sampling settings."
 order: 22
 updated: 2026-12-28
 ---
 
 # Live activity and health view
 
-This feature gives operations and product teams a single window into how running apps are behaving right now. Instead of jumping between separate tools to check written activity notes, follow a customer's request step by step, review performance numbers, check traffic between apps, or inspect underlying server health, teams can view everything in one unified place without keeping bulky duplicate copies.
-
-## Why it matters
-
-- **Quicker problem solving:** Teams see what happened, where it slowed down, and whether alerts fired without hunting across separate screens.
-- **Better uptime:** Early warnings about slowdowns or rising errors let teams step in before customers notice.
-- **Lightweight design:** Information is fetched directly from its live source on demand, avoiding extra storage costs and stale copies.
+The **Observability** screen (under **Observability / Observability**) brings together your platform's monitoring goals—logs, metrics, and distributed traces—in one place. Today this screen does not include a separate interactive query console yet; instead, it lets you inspect live **Logs** on the **History** tab, check readiness at the top of the page, and record your team's retention and sampling preferences on the **Settings** tab.
 
 ## How the flow works
 
 ```mermaid
 flowchart LR
-  A["Activity notes"] --> E["Unified live view"]
-  B["Request journeys"] --> E
-  C["Performance numbers and alerts"] --> E
-  D["App traffic and server health"] --> E
-  E --> F["Team investigates and responds"]
+    A["Open Observability screen"] --> B["Check readiness timeline"]
+    B --> C["Open History tab"]
+    C --> D["Inspect live Logs"]
+    B --> E["Open Settings tab"]
+    E --> F["Record retention, scrape, and sampling rules"]
 ```
 
-## Step by step
+## Step-by-step guide
 
-1. Running apps and servers continuously report activity notes, step-by-step request journeys, and performance numbers to their monitoring tools.
-2. When a team member opens the live view, the platform gathers fresh information directly from each source—including traffic flowing between apps and server condition.
-3. Related alerts and measurements appear side by side so teams can spot the real cause quickly.
-4. No extra copy of the raw data is kept here, keeping the view fast, current, and easy to maintain.
+| Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
+| --- | --- | --- | --- | --- |
+| 1 | Top status banner on **Observability** | Signed-in session | Confirms whether the platform is answering requests for logs and whether all observability preferences have been filled in | Highlights any missing setup step or unavailable monitoring source |
+| 2 | **History** tab → **Logs** | Sign in if prompted | Gives you quick access to live centralized application **Logs** pulled directly from the platform | Shows current log records for review |
+| 3 | **Settings** tab → **Logs** → **Log retention period** | Number of days logs should remain searchable | Balances troubleshooting needs against storage costs and compliance expectations | Saved in this browser as a team reference |
+| 4 | **Settings** tab → **Metrics** → **Metrics scrape interval** | How often monitoring should collect fresh performance readings | Determines how quickly spikes or slowdowns appear in dashboards | Saved in this browser as a team reference |
+| 5 | **Settings** tab → **Tracing** → **Trace sampling rate** | Share of requests to record for step-by-step journey inspection | Controls how detailed request traces are without overloading monitoring storage | Saved in this browser as a team reference |
+| 6 | **Create & Run** tab | No extra input needed | Walks through the checklist for verifying and using observability | Guides you back to live logs and setup steps |
+
+## Common mistakes & troubleshooting
+
+- **Looking for a full dashboard or trace search console:** This screen does not have a dedicated **Console** tab yet. Use the **History** tab for live **Logs**, and use **Service Level Objectives** for reliability evaluations and scorecards.
+- **Settings do not persist across teammates:** Values saved on the **Settings** tab are stored in your browser only and are not yet applied automatically across the platform.
+- **Logs show unavailable or empty:** Confirm you are signed in via the top-right **Sign in** button. If **Logs** still shows an error, ask your platform team to verify the monitoring service is running.
+
+## Real Platform Portal screen
+
+![Real Platform Portal screen for Live activity and health view](/screenshots/portal-centralized-observability.png)
+
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
 
 ## Current status
 
-Ready to use.
+Partially available in the portal. Live **Logs** inspection is active on the **History** tab, while an interactive metrics and trace explorer console and shared settings storage are not yet built on this screen.
 
 ## Related guides
 

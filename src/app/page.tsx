@@ -27,8 +27,8 @@ export default function HomePage() {
     <div>
       {/* Dual-panel dark emerald split hero */}
       <section className="border-b border-[var(--color-border-subtle)]">
-        <div className="mx-auto max-w-[90rem] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-          <div className="frame-corner frame-corner-tl grid overflow-hidden rounded-md border border-[var(--color-border-frame)] bg-[var(--color-bg-surface)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
+        <div className="w-full px-3 py-5 sm:px-5 lg:px-6 lg:py-7">
+          <div className="frame-corner frame-corner-tl grid overflow-hidden rounded-md border border-[var(--color-border-frame)] bg-[var(--color-bg-surface)] lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.25fr)]">
             {/* Left panel — plain-language introduction */}
             <div className="flex flex-col justify-between gap-8 border-b border-[var(--color-border-subtle)] p-6 sm:p-8 lg:border-e lg:border-b-0 lg:p-10">
               <div className="space-y-5">
@@ -88,9 +88,105 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Sequential reading index — what to read first */}
+      <section className="border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)]">
+        <div className="w-full px-3 py-8 sm:px-5 lg:px-6 lg:py-10">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
+                Start here: what to read first
+              </h2>
+              <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+                New to the platform? Follow these five stops in order to understand the full picture.
+              </p>
+            </div>
+            <Link
+              href="/docs/guides/introduction"
+              className="text-sm font-medium text-[var(--color-accent-text)] hover:underline underline-offset-4"
+            >
+              Begin at step 1
+            </Link>
+          </div>
+
+          <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+            {[
+              {
+                step: "01",
+                title: "Introduction",
+                time: "2 min",
+                note: "What the platform is, who it helps, and what it promises.",
+                href: "/docs/guides/introduction",
+              },
+              {
+                step: "02",
+                title: "How it fits together",
+                time: "3 min",
+                note: "Big-picture map of every building block and how they connect.",
+                href: "/docs/guides/architecture",
+              },
+              {
+                step: "03",
+                title: "How a release goes live",
+                time: "4 min",
+                note: "Step-by-step flow from update request to steady live service.",
+                href: "/docs/guides/deployment-pipeline",
+              },
+              {
+                step: "04",
+                title: "Safety, access & trust",
+                time: "3 min",
+                note: "Permissions, automated safety gates, and activity logging.",
+                href: "/docs/guides/security-model",
+              },
+              {
+                step: "05",
+                title: "Getting started",
+                time: "5 min",
+                note: "Practice your first release safely before going live.",
+                href: "/docs/guides/quick-start",
+              },
+              {
+                step: "06",
+                title: "Visual tour & screens",
+                time: "3 min",
+                note: "Real page screenshots plus the full end-to-end journey.",
+                href: "/docs/guides/visual-tour",
+              },
+            ].map((item) => (
+              <li key={item.step} className="min-w-0">
+                <Link
+                  href={item.href}
+                  className="flex h-full flex-col justify-between gap-4 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] p-4 motion-stage hover:border-[var(--color-accent-solid)] hover:bg-[var(--color-bg-inset)]"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2 font-mono text-xs">
+                      <span className="font-semibold text-[var(--color-accent-text)]">
+                        Step {item.step}
+                      </span>
+                      <span className="tabular-nums text-[var(--color-text-tertiary)]">
+                        {item.time}
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                      {item.note}
+                    </p>
+                  </div>
+                  <span className="text-xs font-medium text-[var(--color-accent-text)]">
+                    Open step
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       {/* Visual architecture walkthrough using native HTML/SVG diagrams */}
       <section className="border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)]">
-        <div className="mx-auto max-w-[90rem] space-y-10 px-4 py-12 sm:px-6 lg:px-8">
+        <div className="w-full space-y-10 px-3 py-10 sm:px-5 lg:px-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
@@ -151,9 +247,76 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Real screenshots gallery — visible straight on the landing page */}
+      <section className="border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)]/50">
+        <div className="w-full px-3 py-10 sm:px-5 lg:px-6">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
+                Inside the real Platform Portal
+              </h2>
+              <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+                Actual screenshots of the Platform Portal teams use every day — no mockups.
+              </p>
+            </div>
+            <Link
+              href="/docs/guides/visual-tour"
+              className="text-sm font-medium text-[var(--color-accent-text)] hover:underline underline-offset-4"
+            >
+              Open full portal tour (all 28 screens)
+            </Link>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              {
+                title: "Clusters & overview",
+                detail: "Main Platform Portal landing view showing delivery categories and status.",
+                img: "/screenshots/portal-home.png",
+                href: "/docs/guides/introduction",
+              },
+              {
+                title: "Deployments console",
+                detail: "Step-by-step release screen for source, build mode, and rollout target.",
+                img: "/screenshots/portal-deployment-orchestrator.png",
+                href: "/docs/features/deployment-orchestrator",
+              },
+              {
+                title: "Policies & safety rules",
+                detail: "Automated rules screen guarding releases before anything goes live.",
+                img: "/screenshots/portal-policy-as-code.png",
+                href: "/docs/features/policy-as-code",
+              },
+            ].map((shot) => (
+              <Link
+                key={shot.href}
+                href={shot.href}
+                className="group flex flex-col overflow-hidden rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-bg-canvas)] motion-stage hover:border-[var(--color-accent-solid)]"
+              >
+                <div className="aspect-[16/10] overflow-hidden border-b border-[var(--color-border-subtle)]">
+                  <img
+                    src={shot.img}
+                    alt={`${shot.title} screenshot`}
+                    className="h-full w-full object-cover object-top motion-stage group-hover:scale-[1.02]"
+                  />
+                </div>
+                <div className="p-4">
+                  <h3 className="text-sm font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-accent-text)]">
+                    {shot.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                    {shot.detail}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Capability explorer */}
       <section className="bg-[var(--color-bg-canvas)]">
-        <div className="mx-auto max-w-[90rem] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="w-full px-3 py-10 sm:px-5 lg:px-6 lg:py-12">
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">

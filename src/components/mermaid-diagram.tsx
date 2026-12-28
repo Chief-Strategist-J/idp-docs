@@ -22,6 +22,7 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
           securityLevel: "loose",
           theme: "base",
           fontFamily: "IBM Plex Sans, system-ui, sans-serif",
+          fontSize: 15,
           themeVariables: {
             darkMode: true,
             background: "#0e1613",
@@ -50,7 +51,9 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
           },
           flowchart: {
             curve: "basis",
-            padding: 18,
+            padding: 24,
+            nodeSpacing: 52,
+            rankSpacing: 60,
           },
         });
 
@@ -80,10 +83,10 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
   }
 
   return (
-    <figure className="my-6 overflow-x-auto rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] p-5 sm:p-6">
+    <figure className="my-7 overflow-x-auto rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] p-6 sm:p-8">
       {svg ? (
         <div
-          className="mermaid-frame min-w-[280px]"
+          className="mermaid-frame w-full min-w-[560px]"
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       ) : (

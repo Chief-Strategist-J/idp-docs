@@ -1,41 +1,51 @@
 ---
 title: "Permanent activity log"
-summary: "Saves sensitive platform, password, and code-connection events into a tamper-proof history for audits and trust."
+summary: "Search and review the tamper-evident, append-only record of sensitive platform actions, filter by retention tier, and confirm personal data redaction."
 order: 21
 updated: 2026-12-28
 ---
 
 # Permanent activity log
 
-This feature serves as the platform's permanent record book. Whenever important security or change events happen—such as someone viewing a stored password, rotating a key, opening a change request, or canceling an automated build—it writes the event into a locked history that can only be added to, never edited or erased. It also applies record-keeping timelines and checks that entries have not been altered.
-
-## Why it matters
-
-- **Trustworthy proof:** Tamper-proof records give auditors, customers, and leaders reliable answers when questions come up.
-- **Faster investigations:** Sensitive actions from password storage and code-connection tools appear together in one chronological history.
-- **Built-in retention:** Records are kept for the required period rather than disappearing when individual tools clear old logs.
+The **Audit trail** screen (under **Governance / Audit trail**) is your organization's permanent, uneditable record book. Every significant action—who did what, against which resource, when it happened, and whether it succeeded, failed, or was denied—is added to an immutable ledger so compliance teams, auditors, and incident responders always have trustworthy evidence.
 
 ## How the flow works
 
 ```mermaid
 flowchart LR
-  A["Password and key events"] --> C["Permanent activity log"]
-  B["Code-connection and build events"] --> C
-  C --> D["Integrity protected and kept on schedule"]
-  D --> E["Confirmation recorded"]
+    A["Open Audit trail Console"] --> B["Load immutable ledger events"]
+    B --> C["Filter by keyword or Tier"]
+    C --> D["Inspect actor, action, target, and outcome"]
+    D --> E["Confirm redaction status and load more"]
 ```
 
-## Step by step
+## Step-by-step guide
 
-1. Sensitive events arrive from password and key storage—such as creating, viewing, denying, binding, or revoking credentials and temporary access passes.
-2. Key activity also arrives from code-connection tools—including new connections, registered code libraries, change requests, safety check rejections, build runs, reruns, and cancellations.
-3. The platform writes every event into a permanent history where past entries cannot be changed or deleted.
-4. Built-in integrity protections and retention schedules keep the records trustworthy for as long as needed.
-5. Each saved entry triggers a confirmation so connected systems know the action has been reliably logged.
+| Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
+| --- | --- | --- | --- | --- |
+| 1 | **Console** tab → **Append-only ledger** → **Refresh** | Signed-in session | Fetches the newest permanent records and confirms the ledger is marked *Immutable* | Updates the **Events loaded** badge and refreshes the table below |
+| 2 | **Console** tab → **Audit events** → **Filter events** | Keyword such as an actor name, action verb, resource, event type, or outcome (*success*, *failure*, or *denied*) | Quickly narrows a long activity history to the exact person or change you are investigating | Filters the currently loaded records instantly |
+| 3 | **Console** tab → **Audit events** → **Tier** | *All tiers*, *Tier 0*, or *Tier 1* | Focuses your review on the most critical retention tier when preparing audits or checking sensitive actions | Shows only events matching the selected retention tier |
+| 4 | **Console** tab → **Audit events** table | No extra input needed | Lets you inspect **Type**, **Tier**, **Actor**, **Action**, **Target**, **Outcome** (green *success*, red *failure*, orange *denied*), **Personally Identifiable Information Redacted** (*Redacted* or *Clean*), and **Time** | Gives a clear, tamper-evident timeline ready for review |
+| 5 | **Console** tab → **Load more** | Click if visible below the table | Retrieves older pages of audit history beyond the initial batch | Appends additional historical events to the table |
+| 6 | **Settings** tab → **Retention** → **Audit record retention period** | Minimum retention period agreed by your organization | Records how long audit history should remain searchable for compliance | Saved in this browser only |
+| 7 | **History** tab | Signed-in session | Shows the live **Audit events** count and raw summary directly from the platform | Confirms the ledger is answering normally |
+
+## Common mistakes & troubleshooting
+
+- **Cannot find an older event with the filter box:** **Filter events** searches only the events currently loaded in your browser. Click **Load more** at the bottom of the table to bring in older records before filtering again.
+- **Trying to edit or delete a mistaken entry:** Records in the **Append-only ledger** are permanently immutable by design—no user can alter or remove them. If an action was taken in error, perform the corrective action and both entries will remain visible for accountability.
+- **Empty table after opening the page:** Make sure you are signed in and click **Refresh**. If no events appear, no auditable actions have been recorded for your organization yet.
+
+## Real Platform Portal screen
+
+![Real Platform Portal screen for Permanent activity log](/screenshots/portal-platform-audit-trail.png)
+
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
 
 ## Current status
 
-Ready to use.
+Ready to use. Viewing, filtering by keyword or tier, checking personal data redaction badges, and paging through immutable audit events are live on the **Console** tab. The **Audit record retention period** field on the **Settings** tab is currently saved in your browser only.
 
 ## Related guides
 

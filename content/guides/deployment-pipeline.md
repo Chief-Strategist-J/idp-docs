@@ -54,6 +54,20 @@ After a release settles in, day-to-day stewardship takes over so teams can spot 
 - **Capabilities involved:** [Automatic capacity adjustment](/docs/features/autoscaling), [Monitoring and visibility](/docs/features/centralized-observability), [Reliability goals](/docs/features/slo-management), [Issue response](/docs/features/incident-management), [Spending visibility](/docs/features/cost-allocation), and [Activity log](/docs/features/platform-audit-trail).
 - **Promise:** Sensitive changes and approvals are saved in a permanent, tamper-resistant activity log.
 
+## Real screen preview
+
+![Real Platform Portal Deployments screen showing Source, Build, and Target rollout steps](/screenshots/portal-deployment-orchestrator.png)
+
+## Detailed decision table across all five stages
+
+| Stage | Question asked | If approved (Pass) | If blocked (Stop) |
+| --- | --- | --- | --- |
+| 1. Confirm who is asking | Is this person signed in and allowed to touch this workspace? | Moves directly to pre-launch safety checks. | Request stops immediately; nothing is changed. |
+| 2. Pre-launch safety checks | Are packages clean, rules satisfied, vault locked, and systems ready? | Locks in the approved plan and prepares launch. | Launch pauses and lists every item that needs attention. |
+| 3. Careful rollout | Is the new version responding reliably as traffic shifts over? | Gradually completes the switch to all visitors. | Keeps the healthy previous version serving traffic. |
+| 4. Safety net & pause | Did customer experience dip or trigger an alert? | Clears the release as steady and healthy. | Holds further releases and guides the team back to safety. |
+| 5. Ongoing care | Is the service fast, available, logged, and within budget? | Scales smoothly with demand and updates reports. | Alerts the owning team with what changed and when. |
+
 ## What if something goes wrong?
 
 - **Before launch:** The release pauses with a plain-language reason. Nothing in the live environment is changed.

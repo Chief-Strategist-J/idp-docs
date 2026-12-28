@@ -1,42 +1,86 @@
 ---
 title: "Managed App Hosting"
-summary: "Sets up and monitors each team's hosted applications inside strictly separated spaces so teams never affect one another."
+summary: "Launch hardened application workloads with clear safety limits, track incident events, and inspect live clusters and Docker hosts."
 order: 8
 updated: 2026-12-28
 ---
 
 # Managed App Hosting
 
-Managed App Hosting runs your teams' applications inside cloud hosting spaces built for safety and separation. Each business unit gets its own isolated records and hosting setup, and background checks continually verify that running applications still match what was requested.
-
-## Why it matters
-
-- **Strong team separation:** Every business unit's hosting records and applications stay cleanly separated from others.
-- **Hands-off upkeep:** Routine background checks catch unexpected differences before they turn into customer issues.
-- **Consistent setup:** Applications launch in a predictable, repeatable hosting layout instead of one-off manual builds.
+Open **Workloads** under **Compute & Scaling** in the left menu to launch hardened applications inside isolated team spaces, check any previously launched workload, and log operational timeline events. When you want to inspect what is actually running afterward—applications, nodes, networking, storage, or Docker engine hosts—open **Clusters & Docker** under **Delivery**.
 
 ## How the flow works
 
 ```mermaid
 flowchart LR
-    A["Team requests app hosting"] --> B["Permission check for business unit"]
-    B --> C["Dedicated hosting space updated"]
-    C --> D["Background check watches live state"]
-    D --> E{"Matches plan?"}
-    E -->|"Yes"| F["Application stays healthy"]
-    E -->|"No"| G["Difference flagged for correction"]
+    A["Open Workloads Console"] --> B["Enter service, image, and limits"]
+    B --> C["Set rollout strategy and tier"]
+    C --> D["Click Provision workload"]
+    D --> E["Review generated setup and status"]
+    E --> F["Inspect live state in Clusters and Docker"]
+    F --> G["Record updates on incident timeline"]
 ```
 
-## Step by step
+## Step-by-step guide
 
-1. **Submit a hosting request:** A team asks to launch or update an application in its designated business unit space.
-2. **Confirm permissions and boundaries:** The platform verifies access rules and keeps the work strictly inside that team's isolated boundary.
-3. **Prepare cloud hosting:** Hosting capacity and settings are created or adjusted to fit the requested application.
-4. **Watch continuously:** Quiet background checks verify that the live hosting setup keeps matching the approved plan and flag any mismatch for follow-up.
+Use **Workloads → Console** to submit and track workloads, **Settings** to review minimum replica rules, **History** for live cluster lists, and **Clusters & Docker** for day-to-day live inspection.
+
+| Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
+| --- | --- | --- | --- | --- |
+| 1 | **Workloads → Console → Provision hardened Kubernetes workload** (identity & image) | **Tenant ID** (filled from your sign-in), **Service ID** (from the catalog), **Namespace**, **Workload name**, **Container image** (pinned reference), and **Replicas** (1 to 100; default 2). | Links the running application to the right team, isolates it in its own space, and locks the exact software version so launches stay repeatable. | Prepares the core identity and sizing of your hosted application. |
+| 2 | **Workloads → Console → Provision hardened Kubernetes workload** (rollout & reliability) | **Strategy** (Canary, Rolling Update, or Recreate), **Incident tier** (Tier 0, Tier 1, Tier 2, or Tier 3), **CPU request** / **CPU limit**, **Memory request** / **Memory limit**, **On-call pager** (required for Tier 0 and Tier 1), and **Runbook web address**. | Ensures the platform reserves guaranteed capacity, caps runaway usage, rolls out updates safely, and knows who to alert if a critical service has trouble. | Click **Provision workload** to submit. The platform validates your request and displays the generated deployment configuration along with the workload status badge. |
+| 3 | **Workloads → Console → Inspect workload by ID** → **Fetch** | Pick a provisioned entry from the searchable **Workload** dropdown. | Checks the current lifecycle state (such as Submitted, Provisioning, Active, Observed Ready, Degraded, Rejected, or Decommissioned). | A summary banner displays the status badge, namespace, rollout strategy, and replica count. |
+| 4 | **Workloads → Console → Record timeline event** → **Record** | **Workload**, **Type** (short event label such as Deployed), and **Description**. | Keeps a shared, timestamped trail of launches, checks, and incident actions tied directly to the workload. | The entry appears immediately in the **Incident timeline events** table below (click **Refresh** to load the latest events). |
+| 5 | **Delivery → Clusters & Docker** (runtime switcher) | Toggle between **Kubernetes Cluster** and **Docker Hosts**, or click **Create / Register Cluster** to add a new cluster. | Lets you inspect everything running inside your cluster—or manage standalone Docker engine hosts separately from Kubernetes namespaces. | Under **Kubernetes Cluster**, filter by **Namespace** (or choose **+ Create new namespace**) and browse **Applications**, **Cluster**, **Workloads & events**, **Network**, **Volumes**, **Where is my app**, and **Manage clusters**. |
+| 6 | **Workloads → Settings** tab (1 setting) | **Minimum replicas** — lowest copy count permitted for provisioned workloads. | Protects services from accidentally being launched with too few running copies. | Saved in your browser only while shared server settings are being connected. |
+
+### Exploring live apps and clusters step by step
+
+#### 1. Applications tab
+
+Start on **Clusters & Docker** by picking **Kubernetes Cluster** or **Docker Hosts** (or clicking the green **Create / Register Cluster** button on the right), narrowing the **Namespace** selector, and opening **Applications**. Use **Refresh** or **Hard refresh** when the view looks stale so you can confirm which app versions are actually running inside each team space.
+
+![Clusters & Docker Applications tab showing the Kubernetes Cluster and Docker Hosts switcher, Create / Register Cluster button, Namespace filter, and Refresh and Hard refresh controls](/screenshots/step-cluster-1-apps.png)
+
+#### 2. Cluster tab
+
+Switch to the **Cluster** tab to inspect three stacked health panels: **Cluster**, **Nodes**, and **Namespaces and quota**, each with its own **Refresh** button (and **Auto refresh** on **Nodes**). Check this screen first when an app refuses to start so you can spot unhealthy machines or a team space that has run out of room.
+
+![Clusters & Docker Cluster tab showing the Cluster, Nodes with Auto refresh, and Namespaces and quota panels](/screenshots/step-cluster-2-cluster.png)
+
+#### 3. Workloads & events tab
+
+Open **Workloads & events**, pick a resource type from the **Kind** dropdown (defaulting to **Deployment**), and toggle **Auto refresh** while inspecting **Workloads**, **Pods**, and **Autoscalers**. This view tells you at a glance whether your running application copies are healthy, restarting, or scaling cleanly.
+
+![Clusters & Docker Workloads & events tab showing the Workloads Kind selector, Auto refresh toggle, Pods, and Autoscalers panels](/screenshots/step-cluster-3-workloads.png)
+
+#### 4. Network tab
+
+Click the **Network** tab to review **Services** (with the green **Create service** button and **Auto refresh**), **Ingresses and routes**, and **Network policies**. Checking these three panels helps you quickly fix unreachable apps by verifying how incoming traffic is routed and filtered.
+
+![Clusters & Docker Network tab showing Services with the Create service button, Ingresses and routes, and Network policies](/screenshots/step-cluster-4-network.png)
+
+#### 5. Manage clusters tab
+
+Visit **Manage clusters** to pick a **Cluster** and **Namespace**, browse the row of sub-tabs from **Registered clusters** across to **Storage** and **Config maps**, or click the green **Register cluster** button. Keeping registration and supporting resources in one menu makes it easy to confirm storage, networking, and setup details without leaving the screen.
+
+![Clusters & Docker Manage clusters tab showing the Cluster and Namespace selectors, resource sub-tabs, and Register cluster button](/screenshots/step-cluster-5-manage.png)
+
+## Common mistakes & troubleshooting
+
+- **Provisioning rejected for Tier 0 or Tier 1:** High-priority tiers require an **On-call pager** target so alerts always reach a responder. Fill in **On-call pager** (and ideally a **Runbook web address**) before clicking **Provision workload**.
+- **Cannot find your workload or namespace in Clusters & Docker:** On the **Applications** tab, platform-launched apps appear under **Deployed images**, while shared infrastructure items are tucked under **System & infrastructure images** (click **Show system images** to expand). Use **Hard refresh** if the 24-hour cached scan looks out of date.
+- **Need to verify secrets or storage details without exposing passwords:** Under **Clusters & Docker → Manage clusters**, the **Secrets** tab intentionally shows only names, types, and key names—never secret values. Use the **Storage** tab to confirm persistent volume claims are bound before assuming an app has disk space.
+
+## Real Platform Portal screen
+
+![Real Platform Portal screen for Managed App Hosting](/screenshots/portal-kubernetes-workload-provisioning.png)
+
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
 
 ## Current status
 
-**Ready to use** — Isolated team hosting, setup coordination, and background alignment checks are active.
+**Ready to use** — Hardened workload provisioning, workload lookup, deployment configuration preview, incident timeline tracking, and full cluster and Docker host inspection under **Clusters & Docker** are active. Values in the **Settings** tab are currently stored in your browser only.
 
 ## Related guides
 

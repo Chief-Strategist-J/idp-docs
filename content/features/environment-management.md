@@ -1,43 +1,69 @@
 ---
 title: "Environment Lifecycle"
-summary: "Tracks every testing, preview, and live environment from creation and promotion through automatic cleanup and retirement."
+summary: "Create, preview, check, connect, and retire every testing, staging, and live environment from one screen."
 order: 10
 updated: 2026-12-28
 ---
 
 # Environment Lifecycle
 
-Environment Lifecycle keeps an organized record of every stage where your software runs—from short-lived preview spaces for reviewing new ideas to staging and live customer environments. It manages approved promotions from one stage to the next, automatically cleans up temporary preview spaces when they are no longer needed, and governs time-limited special access.
-
-## Why it matters
-
-- **Lower cloud bills:** Temporary preview spaces are cleaned up automatically instead of running forgotten for weeks.
-- **Safer promotions:** Moving work from testing to live follows an explicit approval step rather than informal handoffs.
-- **Tighter access control:** Special elevated access can be granted carefully and revoked cleanly when work ends.
+Open **Environments** in the left menu under **Environments** to manage every stage where your applications run—from short-lived preview spaces to permanent staging and live customer environments. On this screen you can preview the cost band of a new environment before creating it, onboard a Google Cloud project, check whether live environments still match their approved setup, request time-limited cross-environment connections, and safely retire environments you no longer need.
 
 ## How the flow works
 
 ```mermaid
 flowchart LR
-    A["Environment created"] --> B["Work tested or previewed"]
-    B --> C{"Temporary preview?"}
-    C -->|"Yes"| D["Cleaned up automatically when done"]
-    C -->|"No"| E["Promotion reviewed and approved"]
-    E --> F["Promoted to next stage"]
-    F --> G["Retired cleanly at end of life"]
+    A["Open Environments screen"] --> B["Preview with Dry-run plan"]
+    B --> C["Create new or adopt existing"]
+    C --> D["Environment reaches Ready"]
+    D --> E["Verify posture and check drift"]
+    E --> F{"Need cross-env access?"}
+    F -->|"Yes"| G["Request time-limited flow"]
+    F -->|"No"| H["Retire when finished"]
+    G --> H
 ```
 
-## Step by step
+## Step-by-step guide
 
-1. **Register and set up:** A new environment is added to the shared registry with clear ownership and lifecycle rules.
-2. **Use and watch for differences:** Teams run and test software inside the environment while the platform checks for unexpected changes.
-3. **Approve promotions:** Ready updates move from testing to live only after required promotion approvals are recorded.
-4. **Control special access:** When elevated access is needed, it follows a tracked approval flow and can be revoked at any time.
-5. **Clean up or retire:** Short-lived preview spaces are removed automatically once finished, and permanent environments are retired cleanly when no longer needed.
+Use the **Console** tab for daily actions. The **Settings** tab lists the default limits and timing guardrails for environments, **History** shows live records loaded for your team, and **Create & Run** walks through guided setup.
+
+| Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
+| --- | --- | --- | --- | --- |
+| 1 | **Console → Preview environment teardown (Google Cloud, platform admin only)** → **Save** | **Cloud DNS project ID**, **DNS managed zone**, and **IAP backend service**. | Tells the platform which Google Cloud web address zone and access gate to clean up automatically when temporary preview spaces are removed. | Settings are saved for automated preview cleanup. Regular team members can skip this card. |
+| 2 | **Console → Plan or create environment** → **Dry-run plan** | **Tenant ref** (filled automatically from your sign-in), **Application reference**, **Environment type**, **Mode** (Create new or Adopt existing), and **Allowed regions**. | Previews the environment class, approved regions, and expected cost band without creating anything yet. | A plan banner appears at the top showing the cost band, class, and selected regions so you can confirm before proceeding. |
+| 3 | **Console → Plan or create environment** → **Create environment** | Same fields as step 2, after fixing any region warnings. | Registers a brand-new environment or brings an existing one under platform tracking using your chosen type's guardrails. | Your new environment appears in the **Environments** table and moves through states such as Requested, Provisioning, and Ready. |
+| 4 | **Console → Onboard Google Cloud project** → **Initialize project** | **Google Cloud project ID** and **Onboarding mode** (Create new project or Attach existing project). | Links the cloud project to your team so environments can run inside it cleanly. | The project is initialized and listed at the bottom of the screen with its current status. |
+| 5 | **Console → Environments** table → **Verify**, **Drift**, or **Retire** | The row for the environment you want to check or close (use **Refresh** to reload the list). | **Verify** checks required safety rules, **Drift** checks for unexpected outside changes, and **Retire** safely shuts down an unused environment. | Verification and drift results appear as an alert banner. Choosing **Retire** asks for confirmation, removes workloads and network access, and keeps snapshots. |
+| 6 | **Console → Request cross-environment flow** → **Request flow** | **Source environment**, **Target environment**, **Kind** (promotion, shared-service, replication, or read-only-data), and **Time to Live (seconds)** (minimum 60; default 3600, or 1 hour). | Grants controlled, temporary communication between two environments instead of leaving permanent open links. | The request appears in the **Cross-environment flows** table where you can click **Revoke** at any time (after confirming) to cut off active connections. |
+| 7 | **Settings** tab (6 settings) | **Environments per tenant** (default 20), **Maximum temporary access duration (seconds)** (default 14400, or 4 hours), **Promotion soak duration (seconds)** (default 300, or 5 minutes), **Static environment readiness deadline (seconds)** (default 1800, or 30 minutes), **Preview environment readiness deadline (seconds)** (default 300, or 5 minutes), and **Drift check interval (seconds)** (default 300, or 5 minutes). | Sets team guardrails for how many environments are allowed, how long elevated access lasts, how long a release must stay stable before promotion, how long startup checks wait, and how often drift is checked. | These preferences are currently saved in your browser only while shared server settings are being connected. |
+
+### Steps 1 to 4 visual: Set up, plan, and onboard environments
+
+![Environments Console showing preview cleanup, plan or create environment, and Google Cloud project onboarding](/screenshots/step-env-1-console.png)
+
+Admins can fill in the **Preview environment teardown** card and click **Save**, while any team member can use **Plan or create environment** (entering **Tenant ref**, **Application reference**, **Environment type**, and **Mode**) or **Onboard Google Cloud project** to safely prepare new workspaces.
+
+### Step 7 visual: Environment limits and timing defaults
+
+![Environments Settings tab showing Limits and Timing options](/screenshots/step-env-2-settings.png)
+
+Review the **Limits** and **Timing** cards on the **Settings** tab to confirm how many environments a team can keep, how long temporary access lasts, and how long startup checks wait before flagging an issue. As noted at the top of the card list, these choices are currently saved in this browser only while shared server settings are still being connected.
+
+## Common mistakes & troubleshooting
+
+- **Region rejected during planning or creation:** Every **Environment type** belongs to a class that allows only specific cloud regions. Pick a region from the suggested list shown directly beneath the **Allowed regions** field—if you switch environment types, double-check that your selected regions still match the new type.
+- **No environment types appear in the dropdown:** Environment types must be registered for your organization before you can create an environment. Contact your platform administrator to add one, then click **Refresh**.
+- **Unexpected changes flagged or environment stuck:** Use **Verify** to read the exact list of missing safety rules, and use **Drift** to confirm whether something changed outside the platform. If an environment shows Failed needs human or Adoption blocked, review the alert details before retrying or retiring it.
+
+## Real Platform Portal screen
+
+![Real Platform Portal screen for Environment Lifecycle](/screenshots/portal-environment-management.png)
+
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
 
 ## Current status
 
-**Ready to use** — Environment tracking, promotion approvals, automatic preview cleanup, unexpected-change notices, and access revocation are active.
+**Ready to use** — Environment planning and creation, Google Cloud project onboarding, posture verification, drift checks, environment retirement, cross-environment flow requests and revocation, and admin preview cleanup settings are active in the Console. Values in the **Settings** tab are currently stored in your browser only.
 
 ## Related guides
 

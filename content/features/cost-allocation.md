@@ -1,40 +1,53 @@
 ---
 title: "Spending and cost tracking"
-summary: "Breaks down cloud and platform expenses, prepares billing exports, and delivers reliable cost reports for leaders."
+summary: "Review published billing statement lines, run operator cost allocations, verify results with deterministic replay, and publish tenant statements."
 order: 27
 updated: 2026-12-28
 ---
 
 # Spending and cost tracking
 
-This feature turns raw infrastructure spending into clear financial reports. It runs regular calculation cycles to assign cloud and platform costs where they belong, prepares clean billing exports, and reliably forwards cost updates to downstream reporting tools so finance and leadership always work from accurate numbers.
-
-## Why it matters
-
-- **Clear cost visibility:** Leaders can see which teams, products, and services are driving cloud expenses.
-- **Easier budgeting and billing:** Ready-to-share billing exports simplify monthly reviews and planning.
-- **Reliable reporting:** Cost updates are queued and handed off carefully so financial reports stay complete and consistent.
+The **Cost allocation** screen (under **Financial Operations / Cost allocation**) turns cloud usage and invoice totals into clear, verifiable billing statements per service and cost center. Regular team members can inspect their **Published statement lines**, while operators can create allocation runs, inspect past runs, verify calculations with deterministic replay, and publish finalized statements.
 
 ## How the flow works
 
 ```mermaid
 flowchart LR
-  A["Cloud spending data gathered"] --> B["Cost calculation run"]
-  B --> C["Costs assigned to teams and services"]
-  C --> D["Billing export prepared"]
-  C --> E["Reliable handoff to reporting tools"]
+    A["Operator creates allocation run"] --> B["Inspect run result and totals"]
+    B --> C["Run Replay to verify match"]
+    C --> D{"Hash verified?"}
+    D -->|"Yes"| E["Publish statement"]
+    D -->|"No"| F["Review input lines and rules"]
+    E --> G["Visible in Published statement lines"]
 ```
 
-## Step by step
+## Step-by-step guide
 
-1. The platform runs a scheduled cost calculation cycle using current cloud and platform usage figures.
-2. Expenses are divided and recorded cleanly so each area of the business can see its share.
-3. Billing exports are generated for finance teams and stakeholders to review or share.
-4. At the same time, cost update notices are safely queued and delivered to downstream reporting systems so nothing is lost during handoff.
+| Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
+| --- | --- | --- | --- | --- |
+| 1 | **Console** tab → **Published statement lines** → **Refresh** | Signed-in session | Lets every tenant review finalized cloud and platform charges assigned to their services and cost centers | Shows each line's **Kind**, **Service**, **Cost center**, **Invoice month**, **Cost type**, **Net minor** (amount in minor currency units such as cents), and **Currency** |
+| 2 | **Console** tab → **Create allocation run (operator)** → **Run allocation** | Optional **Run ID**, **Invoice month** (such as *2026-12*), **Source** (*EXPORT* or *ESTIMATE*), **Platform cost center**, **Rule version**, **Idle spread** (*BY_REQUEST_SHARE* or *PLATFORM*), **Invoice net minor** (total in minor currency units such as cents), **Currency** (three-letter code such as *USD*), and **Billing lines JSON** (a structured list of usage and credit records) | Splits cloud invoices accurately across services and assigns any unallocated shared or idle capacity | Finishes the run, fills **Run ID** above automatically, and displays state, allocated vs. invoice total, difference, violation count, and verification hash |
+| 3 | **Console** tab → **Inspect, replay, or publish a run (operator)** → **Fetch run** | **Run ID** | Pulls up the summary and input details of any prior allocation run | Shows the run's state, allocated totals, input source, and line count |
+| 4 | **Console** tab → **Inspect, replay, or publish a run (operator)** → **Replay** | **Run ID** | Independently re-runs the calculation to prove the numbers are reproducible and have not drifted | Shows a green **Deterministic replay verified** banner if the result matches, or a red **Replay mismatch** alert |
+| 5 | **Console** tab → **Inspect, replay, or publish a run (operator)** → **Publish** | **Run ID** | Turns a checked run into an official, unchangeable tenant billing statement | Asks for confirmation; after confirming, publishes the statement and refreshes **Published statement lines** |
+| 6 | **Settings** tab → **Model** and **Budget** | **Allocation basis** and **Budget alert threshold** | Documents how shared platform costs are split and at what spend percentage alerts should fire | Saved in this browser only |
+| 7 | **History** tab | Signed-in session | Displays live **Your published statement lines** directly from the platform | Confirms finalized statements available for your organization |
+
+## Common mistakes & troubleshooting
+
+- **Run allocation says Billing lines JSON is invalid or must be an array:** Make sure the **Billing lines JSON** field contains a valid bracketed list of billing records with no trailing commas or missing quotes.
+- **Confused by Net minor / Invoice net minor:** Amounts are entered and displayed in *minor currency units* to avoid rounding errors—for example, for *USD*, *10000* represents *USD 100.00*.
+- **Replay or Publish buttons are disabled:** Enter (or first create/fetch) a **Run ID** in the **Inspect, replay, or publish a run (operator)** card so those actions know which run to target.
+
+## Real Platform Portal screen
+
+![Real Platform Portal screen for Spending and cost tracking](/screenshots/portal-cost-allocation.png)
+
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
 
 ## Current status
 
-Ready to use.
+Ready to use. Viewing published statement lines and operator workflows for creating, fetching, replaying, and publishing allocation runs are live on the **Console** tab. Settings on the **Settings** tab are currently saved in your browser only.
 
 ## Related guides
 

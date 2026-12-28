@@ -45,6 +45,19 @@ If something does not look right during safety checks or rollout, the platform p
 
 You can also browse individual capability pages whenever you want more detail on a specific topic, such as the [Service directory](/docs/features/service-catalog), [Separate workspaces](/docs/features/environment-management), or [Spending visibility](/docs/features/cost-allocation).
 
+## Real screen preview
+
+![Real Platform Portal home screen showing navigation categories and cluster view](/screenshots/portal-home.png)
+
+## Detailed breakdown of the journey
+
+| Step | Who is involved | What happens | What you see if it pauses |
+| --- | --- | --- | --- |
+| 1. Update requested | Product team or contributor | A proposed improvement is submitted for review in the shared workspace. | Missing details or unapproved changes are flagged before anything starts. |
+| 2. Safety & rules check | Automated platform guardrails | Checks permissions, scans packages, and verifies company standards. | The launch pauses with a plain-English reason explaining what to adjust. |
+| 3. Guided launch | Release coordinator | Sends the approved change to a safe workspace and opens it gradually to visitors. | If signs of trouble appear, the rollout stops and keeps the steady version running. |
+| 4. Ongoing care | Operations & leadership | Watches live health, adjusts capacity, logs sensitive actions, and tracks spend. | Clear alerts notify the right owner immediately with context on what changed. |
+
 ## Four promises we build around
 
 1. **Safety comes first.** If a permission, approval, or safety check is missing or cannot be confirmed, the platform pauses the request instead of guessing.

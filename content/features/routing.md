@@ -1,41 +1,66 @@
 ---
 title: "Traffic Switch & Web Paths"
-summary: "Connects public web addresses to your services and requires approvals while protecting active gradual rollouts."
+summary: "Create and validate gateways, web routes, destination rules, and traffic policies, then approve, apply, or roll back every network change."
 order: 7
 updated: 2026-12-28
 ---
 
 # Traffic Switch & Web Paths
 
-Traffic Switch & Web Paths control how outside visitors reach your applications. It attaches web entry points to the right services, routes incoming requests to the proper destination, and requires approval for network changes. Most importantly, if a gradual rollout is currently managing a web address, manual edits are blocked so nobody accidentally knocks a live launch off course.
-
-## Why it matters
-
-- **Prevents accidental outages:** Protects web addresses that are actively shifting traffic during a gradual release.
-- **Controlled network changes:** Important routing updates pass through approval and permission checks before going live.
-- **Simple web address setup:** Teams link customer-facing addresses to services in a consistent, trackable way.
+The **Routing** screen controls how outside visitors and internal applications reach your services. Instead of applying risky live edits instantly, creating, editing, or deleting any gateway, route, or destination rule prepares a **planned change**. An authorized reviewer then reviews the differences, approves it, applies it, and can roll it back from **Network changes** if needed.
 
 ## How the flow works
 
 ```mermaid
 flowchart LR
-    A["Team requests path change"] --> B["Permission and approval check"]
-    B --> C{"Active rollout owns address?"}
-    C -->|"Yes"| D["Manual change blocked for safety"]
-    C -->|"No"| E["Entry point linked to service"]
-    E --> F["Visitors directed to destination"]
+    A["Admin sets Delivery settings and Allowed GitOps hosts"] --> B["Load cluster on Routing screen"]
+    B --> C["Create, edit, or delete Gateway, Virtual service, Rule, or Entry"]
+    C --> D["Change queued in Network changes (AWAITING_APPROVAL)"]
+    D --> E["Reviewer clicks Diff, then Approve"]
+    E --> F["Operator clicks Apply"]
+    F --> G{"Sync and checks pass?"}
+    G -->|"Yes"| H["SUCCEEDED"]
+    G -->|"No"| I["FAILED — inspect Status or click Roll back"]
 ```
 
-## Step by step
+## Step-by-step guide
 
-1. **Request a web path or link:** A team asks to attach a web entry point or adjust where incoming visitor traffic should go.
-2. **Verify permissions and approval:** The platform checks that the requester is authorized and collects any required network approval.
-3. **Protect active launches:** Before applying the edit, the platform confirms no gradual rollout currently owns that web address.
-4. **Update visitor routing:** Once cleared, the new path takes effect and guides incoming visitors to the intended service.
+| Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
+| --- | --- | --- | --- | --- |
+| 1 | **Routing** → **Delivery settings** tab → **Platform** (Platform Admin) | **Apply lease (seconds)**, optional **Egress gateway selector (key=value)**, and at least one host added with **Allow a Git host** | Platform-wide guardrails required before any routing change can be applied | Clicking **Submit** saves the platform settings; hosts appear in **Allowed GitOps hosts** (with **Remove** to revoke) |
+| 2 | **Routing** → **Delivery settings** tab → **Edit delivery settings** (Platform Admin) | **GitOps repository URL (https)**, **Branch**, **Manifest path**, **Argo CD application**, **Change expiry (seconds)**, **Sync timeout (seconds)**, **Verification window (seconds)**, **Max error ratio (0 to 1)**, and **Max P99 latency (ms)** | Tells the platform where to store planned routing changes and what error or speed limits verify a change safely | Unlocks planning changes for the selected cluster |
+| 3 | **Routing** → Top bar → **Cluster ID** → **Load cluster** | The cluster identifier you want to manage | Scopes resource lists, changes, and delivery settings to one cluster | Enables **Gateways**, **Virtual services**, **Destination rules**, **Service entries**, **Egress gateways**, and **Delivery settings** |
+| 4 | **Gateways** / **Egress gateways** tabs → **Create** (or row actions **Details**, **Edit**, **Delete**, **Validate**, **Listeners**, **Routes**, **Status**, **Addresses**) | **Environment**, **Namespace**, **Name**, and **Servers** (port, protocol, hosts, optional TLS mode and secret name) | Defines the front doors where incoming or outgoing traffic enters and leaves your cluster | Queues a planned change and reminds you to approve and apply it under **Network changes** |
+| 5 | **Virtual services** tab → **Create** (or **Add route**, **Edit**, **Delete**, **Move up**, **Validate**, **History**) | **Environment**, **Namespace**, **Name**, **Hosts**, optional **Gateway IDs**, and **Routes** (**Matches** on path, host, method, or header; **Destinations** whose weights sum to 100) | Connects web addresses and paths to the right destination service and controls route priority | Queues the planned change under **Network changes** |
+| 6 | **Destination rules** tab → **Create** (or **Set subsets**, **Set traffic policy**, **Subsets**, **Validate**) | **Environment**, **Namespace**, **Name**, **Service host**, **Subsets** (name and key=value labels), and optional **Traffic policy** (load balancing, max connections, outlier detection) | Groups app versions (such as stable vs. canary) and sets connection limits | Queues the planned change under **Network changes** |
+| 7 | **Service entries** tab → **Create** (or **Endpoints**, **Validate**) | **Environment**, **Namespace**, **Name**, **Hosts**, **Location** (**MESH_EXTERNAL** or **MESH_INTERNAL**), **Resolution**, **Ports**, and **Endpoints** | Registers outside or internal destinations your services are allowed to reach | Queues the planned change under **Network changes** |
+| 8 | **Traffic policy** tab → **Application ID** & **Environment** → **Load policy** | An application identifier and environment name | Sets or replaces per-app timeout, retries, load balancing, and circuit breaker limits, or opens **History** | Use **Create policy** / **Replace policy**, or quick buttons **Set timeout**, **Set retries**, **Set load balancing**, **Set circuit breaker** |
+| 9 | **Network changes** tab → Filter by **State** → **Details**, **Diff**, **Status**, **Approve**, **Apply**, **Roll back** | Review the **Diff** before deciding; use **Refresh** to update states | Enforces review and approval before any routing change touches live traffic | Moves through **AWAITING_APPROVAL** → **APPROVED** → **COMMITTING** → **AWAITING_SYNC** → **VERIFYING** → **SUCCEEDED** (or **FAILED** / **ROLLED_BACK**) |
+
+### Making a safe routing change end to end
+
+1. **Confirm setup first (one time per cluster):** Make sure a Platform Admin has saved **Platform settings**, added at least one host under **Allowed GitOps hosts**, and saved **Delivery settings** for your cluster.
+2. **Load your cluster:** Enter **Cluster ID** at the top of the **Routing** screen and click **Load cluster**.
+3. **Create or edit a routing resource:** Open the tab you need (**Gateways**, **Virtual services**, **Destination rules**, **Service entries**, or **Egress gateways**). Click **Create** or use row actions such as **Edit**, **Add route**, or **Set traffic policy**, then click **Submit**. Use **Validate** on a row anytime to double-check a resource.
+4. **Review and approve:** Switch to **Network changes**. Click **Diff** on your new row to inspect what will change, then click **Approve**.
+5. **Apply and verify:** Click **Apply** and watch **Status** move through committing, syncing, and verifying until it reaches **SUCCEEDED**. If a change fails or causes trouble, click **Roll back** to plan a reversal.
+
+## Common mistakes & troubleshooting
+
+- **Changes cannot be planned yet:** Both **Platform settings** (including at least one allowed Git host) and cluster **Delivery settings** must be saved by a Platform Admin before planning works. If you see an alert asking for a cluster ID, fill in **Cluster ID** at the top and click **Load cluster**.
+- **Destination weights rejected on Virtual services:** When adding route **Destinations**, make sure the weights add up to exactly 100.
+- **Change does not take effect immediately after clicking Submit:** Submitting a routing form creates a *planned* change for safety—it will not alter live visitor traffic until someone opens **Network changes**, clicks **Approve**, and then clicks **Apply**.
+- **Active rollout conflict:** If a gradual rollout is currently controlling a route or host, manual edits are blocked until the rollout finishes or is stopped.
+
+## Real Platform Portal screen
+
+![Real Platform Portal screen for Traffic Switch & Web Paths](/screenshots/portal-routing.png)
+
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
 
 ## Current status
 
-**Ready to use** — Entry-point links, incoming path rules, approval checks, and active-rollout protection are active.
+**Ready to use** — Gateways, egress gateways, virtual services, destination rules, service entries, per-application traffic policies, platform and delivery settings, validation checks, and approval-gated network changes with rollback planning are active.
 
 ## Related guides
 

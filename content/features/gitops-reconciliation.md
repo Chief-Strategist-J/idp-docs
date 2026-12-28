@@ -1,44 +1,62 @@
 ---
 title: "Keeping Live Systems in Sync"
-summary: "Continuously compares approved plans with what is actually running so drift is fixed automatically without duplicate work."
+summary: "Trigger on-demand syncs, preview drift before changing live apps, and roll out approved revisions across cluster rings safely."
 order: 3
 updated: 2026-12-28
 ---
 
 # Keeping Live Systems in Sync
 
-Keeping Live Systems in Sync makes sure your running applications always match the approved setup stored by your team. Whenever an approved change is saved—or if a live system drifts out of line—the platform notices and updates the running environment to match. It also ensures only one sync task runs for the same service at a time, preventing conflicting changes.
-
-## Why it matters
-
-- **Eliminates silent drift:** Unapproved manual tweaks cannot linger unnoticed, keeping every environment predictable and trustworthy.
-- **Saves operations effort:** Teams spend less time chasing differences between staging and live setups.
-- **Prevents colliding updates:** Built-in turn-taking guarantees two sync actions do not overwrite each other mid-change.
+The **GitOps Reconciliation** screen makes sure your running applications match the approved setup saved by your team. From here, you can trigger a sync for a single application (with an optional preview mode), inspect whether live resources have drifted out of line, and roll out an approved version step by step across deployment rings such as Canary, Staging, and Production waves.
 
 ## How the flow works
 
 ```mermaid
 flowchart LR
-    A["Approved plan saved"] --> B["Permission and turn-taking check"]
-    B --> C["Compare plan to live setup"]
-    C --> D{"Match?"}
-    D -->|"Yes"| E["Recorded as in sync"]
-    D -->|"No"| F["Apply approved updates"]
-    F --> G{"Update succeeded?"}
-    G -->|"Yes"| E
-    G -->|"No"| H["Failure recorded and rewind triggered"]
+    A["Approved revision saved"] --> B["Trigger sync or run fleet rollout"]
+    B --> C{"Dry run enabled?"}
+    C -->|"Yes"| D["Preview changes without modifying live apps"]
+    C -->|"No"| E["Compare approved setup to live environment"]
+    E --> F{"In sync?"}
+    F -->|"Yes"| G["Marked Synced and Healthy"]
+    F -->|"No"| H["Apply updates or flag Drift detected"]
+    H --> I["Use Drift diff to review differences"]
 ```
 
-## Step by step
+## Step-by-step guide
 
-1. **Detect a change or check on schedule:** The platform watches the approved source plan and checks that the live environment still matches it.
-2. **Claim an exclusive turn:** Before making adjustments, it verifies permissions and reserves a single work slot so parallel tasks do not collide.
-3. **Update the live environment:** If differences are found, the platform brings the running setup back into alignment with the approved plan.
-4. **Confirm or flag for recovery:** Successful updates are marked complete; if a sync fails, the platform records the failure and can trigger a safety rewind.
+| Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
+| --- | --- | --- | --- | --- |
+| 1 | **GitOps Reconciliation** → **Trigger GitOps reconciliation** → Fill **Service ID**, **Application name**, **Target revision** | Catalog service ID, application name, and the branch, tag, or commit version to match | Identifies exactly which running application should align with which approved version | Prepares the sync request |
+| 2 | **Trigger GitOps reconciliation** → Optional toggles **Prune orphaned resources** and **Dry run** | Decide whether extra resources removed from your plan should be deleted, and whether to preview first | **Dry run** lets you test safely without changing live systems; **Prune** keeps old leftovers from lingering | Applies your chosen safety guardrails when you trigger the sync |
+| 3 | **Trigger GitOps reconciliation** → Click **Trigger sync** | Signed-in session and completed fields | Starts a reconciliation task right away | Displays a confirmation message and refreshes the **Reconciliations** table |
+| 4 | **Fleet ring rollout** → Fill **Application name**, **Target revision**, **Cluster**, **Ring**, **Namespace**, **Project** → Click **Run fleet rollout** | Target application, revision, destination cluster, ring (**CANARY**, **STAGING**, **PROD_WAVE_1**, or **PROD_WAVE_2**), hosting area, and project name | Promotes an approved version across rings in controlled waves and halts early if a wave fails | Displays a summary alert showing how many targets were checked and whether the rollout halted |
+| 5 | **Reconciliations** table → Review **Sync phase** and **Health** (use **Refresh** or **Load more**) | None | Shows at a glance whether each app is Pending, Syncing, Synced, Failed, Drift detected, or Rolling back—and its health status | Keeps your team aware of any out-of-sync or degraded apps |
+| 6 | **Reconciliations** table → Click **Drift diff** on any row | The reconciliation entry you want to inspect | Checks whether the live environment matches the approved setup and whether automatic sync is allowed | Opens a **Drift diff** banner showing total drift count, ignored items, and auto-sync eligibility |
+
+### Checking and fixing drift in plain steps
+
+1. **Review the table first:** Open **GitOps Reconciliation** and check the **Reconciliations** table for any row showing **DRIFT_DETECTED**, **FAILED**, or a **DEGRADED** health badge.
+2. **Inspect drift:** Click **Drift diff** on that row. Read the banner at the bottom to see how many differences were found, how many are intentionally ignored, and whether auto-sync is eligible.
+3. **Preview before applying:** To test a fix safely, enter **Service ID**, **Application name**, and **Target revision** under **Trigger GitOps reconciliation**, switch **Dry run** on, and click **Trigger sync**.
+4. **Apply the sync:** When ready to update the live app, turn **Dry run** off (only turn **Prune orphaned resources** on if you are sure removed items should be deleted) and click **Trigger sync**.
+5. **Promote across rings:** When rolling out a verified revision across multiple environments, use **Fleet ring rollout**, starting with **CANARY** before moving to **STAGING**, **PROD_WAVE_1**, and **PROD_WAVE_2**.
+
+## Common mistakes & troubleshooting
+
+- **Unexpectedly deleting live items:** Leave **Prune orphaned resources** switched off unless you have confirmed that removed resources are no longer needed. Always run with **Dry run** enabled first when unsure.
+- **Fleet rollout halted early:** If the summary banner reports **Halted: Yes**, check which ring stopped the rollout and resolve that cluster's sync or health issue before running the next production wave.
+- **No reconciliations visible:** Confirm you are signed in and click **Refresh**. If you have many records, use **Load more** at the bottom of the table to see older entries.
+
+## Real Platform Portal screen
+
+![Real Platform Portal screen for Keeping Live Systems in Sync](/screenshots/portal-gitops-reconciliation.png)
+
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
 
 ## Current status
 
-**Ready to use** — Automated alignment checks, turn-taking safeguards, and outcome reporting are active.
+**Ready to use** — Manual reconciliation triggers, dry-run previews, orphan pruning, drift diff checks, and fleet ring rollouts are active.
 
 ## Related guides
 

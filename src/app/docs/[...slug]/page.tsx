@@ -31,8 +31,8 @@ export default async function DocPage({ params }: DocPageProps) {
   const siblingArtifacts = featureId ? getFeatureDocArtifacts(featureId) : [];
 
   return (
-    <div className="mx-auto max-w-[90rem] px-4 py-8 sm:px-6 lg:px-8">
-      <div className="grid gap-8 lg:grid-cols-[16.5rem_minmax(0,1fr)] xl:grid-cols-[16.5rem_minmax(0,1fr)_14.5rem]">
+    <div className="w-full px-3 py-6 sm:px-5 lg:px-6">
+      <div className="grid gap-6 lg:grid-cols-[15.5rem_minmax(0,1fr)] xl:grid-cols-[15.5rem_minmax(0,1fr)_13.5rem]">
         {/* Left navigation sidebar */}
         <DocsSidebar groups={navGroups} currentSlug={doc.slug} />
 

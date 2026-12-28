@@ -1,40 +1,78 @@
 ---
 title: "Automatic Safety Rewind"
-summary: "Stops unhealthy launches, restores the last approved version, and temporarily pauses new releases when trouble is detected."
+summary: "Undo a bad release, verify the exact version being restored, track recovery step by step, and reset release freezes with a logged root cause."
 order: 4
 updated: 2026-12-28
 ---
 
 # Automatic Safety Rewind
 
-Automatic Safety Rewind acts as the emergency brake for software launches. When a new version misbehaves during a small test rollout or after going live, it halts the rollout, steps back to the previous working version using your release history, and can freeze further launches until the team resolves the root cause.
-
-## Why it matters
-
-- **Shorter outages:** Problems are reversed quickly instead of waiting for someone to manually undo every change.
-- **Calmer incident response:** A temporary release freeze stops well-meaning updates from piling onto an active issue.
-- **Reliable history:** Every rewind draws directly from recorded past releases, so teams return to a known good state.
+The **Automated rollback** screen is your emergency brake when a software release misbehaves. You can pick a recent successful deployment (or enter release details manually), preview exactly what will change, move live traffic back to the last working version, and follow every recovery step until the team confirms everything is healthy again.
 
 ## How the flow works
 
 ```mermaid
 flowchart LR
-    A["Problem spotted during rollout"] --> B["Stop unhealthy rollout"]
-    B --> C["Restore previous approved version"]
-    C --> D["Bring live setup back in sync"]
-    D --> E["Pause new releases until cleared"]
+    A["Problem spotted in a release"] --> B["Select deployment and preview What will change"]
+    B --> C["Choose Reason, Rollout phase, and confirm"]
+    C --> D["Move traffic to good version and drain bad version"]
+    D --> E["Open revert pull request"]
+    E --> F["Confirm revert is live after sync"]
+    F --> G["Reset breaker with root cause"]
 ```
 
-## Step by step
+## Step-by-step guide
 
-1. **Spot a bad launch:** A rollout shows signs of trouble before finishing, or fails to settle cleanly.
-2. **Halt the new version:** The platform immediately stops pushing additional visitors toward the faulty update.
-3. **Undo to the last known good plan:** Using past release records, it rolls the approved configuration back to the previous working version and syncs the live environment.
-4. **Hold new launches if needed:** A safety pause temporarily blocks fresh releases while teams investigate and confirm recovery.
+The **Automated rollback** screen includes the main **Roll back now** form alongside status tracking, recent rollback history, and tenant rollback settings.
+
+| Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
+| --- | --- | --- | --- | --- |
+| 1 | **Roll back now** → **Select target deployment** → **Deployment** | Pick a recent successful deployment from the dropdown | Finds the service, environment, running version, and previous good version automatically | Shows **What will change** with **Running now** and **Will be restored** side by side |
+| 2 | **Roll back now** → Optional **Enter the details manually** | **Service** (or **+ Create new service**), **Rollout ID**, **Bad commit**, and **Good commit** | Used only when undoing a release that was not deployed through the platform | Reveals **1. What is broken?** and **2. Which versions?** sections |
+| 3 | **Roll back now** → **Why, and when?** → **Reason** & **Rollout phase** | A reason category (or **+ Create new reason** with **Reason code**, **Reason name**, **Category**) and whether the release is **During the canary** or **After full release** | Logs why the undo happened and sets the right safety checks for partial vs. full rollouts | Optional **Notes (optional)** adds extra context for the on-call review |
+| 4 | **Roll back now** → Toggle **The old version can read data written by the new one** | Confirmation that older software can safely read newer data | Required when rolling back **After full release** so customer data is not broken by an older app version | Unlocks the **Roll back** button once all required details are valid |
+| 5 | **Roll back now** → Click **Roll back** → **Confirm rollback** | Final review of the service, current version, and target version | Prevents accidental clicks from moving live production traffic | Starts the rollback, logs it in **Recent rollbacks**, and switches tracking live |
+| 6 | **Status** timeline → **Showing rollback** dropdown | Pick which rollback to monitor (latest is selected automatically) | Guides your team through 6 clear recovery steps and refreshes every 5 seconds while running | Tracks moving traffic, draining the bad version, opening the revert pull request, syncing, and unfreezing |
+| 7 | **Status** timeline → **Confirm revert is live** | **Merged commit** and toggle **The rollout is healthy** | Confirms the approved fix was merged and synced cleanly before closing recovery | Advances the timeline to the root-cause step |
+| 8 | **Status** timeline → **Reset breaker** (or **This rollback was not needed**) | **Root cause** explanation (or reason it was a false alarm) | Documents what happened and lifts any temporary release freeze so teams can deploy again | Records your name as the approver and allows fresh deployments |
+| 9 | **History** → **Recent rollbacks** & **Settings** | Review past rollbacks, open linked revert pull requests, or update tenant rules | Gives leaders and operators a complete audit trail and configurable rollback limits | Settings changes save with a confirmation notice |
+
+### Undoing a bad release safely
+
+1. **Select the bad release:** On **Roll back now**, pick the failing release under **Deployment**. Wait a moment while the portal checks the previous good version and displays **What will change**.
+2. **Confirm there is a target:** If the portal warns that there is no earlier good version to go back to, you will need to fix the issue forward with a new release instead.
+3. **Document why and when:** Pick a **Reason**, choose **During the canary** or **After full release**, and add any helpful **Notes (optional)**. If rolling back after a full release, confirm **The old version can read data written by the new one**.
+4. **Confirm the undo:** Click **Roll back**, double-check the popup showing which version traffic moves away from and which version it returns to, then click **Confirm rollback**.
+5. **Follow recovery to the end:** Switch to the status timeline to watch progress. Once the revert pull request is merged and synced, click **Confirm revert is live**, confirm **The rollout is healthy**, and finish by clicking **Reset breaker** with a clear root cause.
+
+#### Console — Roll back now & Status
+
+On **Roll back now**, pick the failing release under **Deployment** (or click **Enter the details manually** if it was launched outside the portal), then complete **Why, and when?** by choosing a **Reason**, selecting **During the canary** or **After full release**, and adding **Notes (optional)**. Reviewing these details before moving traffic protects customers from accidental undos and keeps a clear incident record while you follow the live recovery status.
+
+![Automated rollback Roll back now tab showing the readiness bar, Select target deployment dropdown, Enter the details manually button, and Why, and when? form](/screenshots/step-rollback-1-console.png)
+
+#### Settings tab
+
+Open **Settings** and use **Find in 23 settings...** to review the **When to roll back** limits, including **Error rate increase**, **Latency ratio**, **Minimum samples**, and **Saturation ceiling**, with each allowed maximum or minimum noted right underneath. Setting thoughtful guardrails here helps the portal catch trouble early and stop a risky release before more users feel the impact.
+
+![Automated rollback Settings tab showing the filter box and When to roll back threshold controls with allowed limits](/screenshots/step-rollback-2-settings.png)
+
+## Common mistakes & troubleshooting
+
+- **Roll back button stays disabled:** Check three things: you are signed in, a **Reason** is selected, and (for **After full release**) the switch **The old version can read data written by the new one** is turned on.
+- **No earlier good version available:** A first-time deployment has nothing earlier to restore. In that case, deploy a fixed version instead of rolling back.
+- **Manual details do not match a selected deployment:** If you picked a deployment from the dropdown, let the platform fill in the service and versions automatically instead of typing them manually.
+- **Deploys still blocked after recovery:** Even after traffic is healthy, a safety freeze may stay on until someone clicks **Reset breaker** in the status timeline and records the root cause.
+
+## Real Platform Portal screen
+
+![Real Platform Portal screen for Automatic Safety Rewind](/screenshots/portal-automated-rollback.png)
+
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
 
 ## Current status
 
-**Partially available — automatic recovery still being strengthened.** Core stop-and-restore capabilities are in place, and additional automated recovery safeguards are continuing to mature.
+**Partially available — automatic recovery still being strengthened.** Guided rollback selection, preview, confirmation, recovery timelines, history, breaker resets, and revert confirmation are active; additional automated recovery safeguards are continuing to mature.
 
 ## Related guides
 

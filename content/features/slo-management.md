@@ -1,45 +1,55 @@
 ---
 title: "Service reliability goals"
-summary: "Tracks reliability targets, warns teams when errors rise too quickly, and pauses risky releases until stability returns."
+summary: "Define reliability targets, evaluate remaining error budgets, check or enforce release freeze gates, issue one-time overrides, and generate monthly scorecards."
 order: 23
 updated: 2026-12-28
 ---
 
 # Service reliability goals
 
-This feature helps teams balance moving fast with keeping services dependable for customers. For each service, teams set clear reliability targets and track how much room for errors they have left. When errors start burning through that allowance too quickly, the platform sends early alerts, pauses new releases to protect uptime, and provides a formal leadership override process for urgent situations.
-
-## Why it matters
-
-- **Protected customer trust:** Services do not keep shipping risky changes after reliability has already dipped too far.
-- **Shared clarity:** Product owners, leaders, and engineers look at the same reliability scorecards instead of arguing over opinions.
-- **Accountable exceptions:** If a critical fix must go out during a release freeze, leadership approval is formally recorded and used once.
+The **Service Level Objectives** screen (under **Site Reliability Engineering / Service Level Objectives**) helps teams keep services dependable while still shipping new work safely. On this screen you can define reliability targets, activate and evaluate them, export monitoring definitions, check or enforce error-budget release gates, issue one-time emergency overrides when an urgent change must ship, and generate monthly reliability scorecards.
 
 ## How the flow works
 
 ```mermaid
 flowchart TD
-  A["Reliability goal defined"] --> B["Error allowance measured"]
-  B --> C{"Using allowance too fast?"}
-  C -->|"No"| D["Releases continue and scorecard updates"]
-  C -->|"Yes"| E["Early warning alert sent"]
-  E --> F["New releases paused"]
-  F --> G{"Leadership override approved?"}
-  G -->|"Yes"| H["Single release allowed and recorded"]
-  G -->|"No"| I["Wait until service stabilizes"]
+    A["Create reliability objective"] --> B["Activate objective"]
+    B --> C["Evaluate error budget"]
+    C --> D{"Budget remaining?"}
+    D -->|"Yes"| E["Releases allowed"]
+    D -->|"No"| F["Error budget gate blocks release"]
+    F --> G{"Emergency override issued?"}
+    G -->|"Yes"| H["Bypass once with token"]
+    G -->|"No"| I["Hold feature releases until stable"]
 ```
 
-## Step by step
+## Step-by-step guide
 
-1. Teams define clear service reliability goals and start measuring how much allowed error room remains.
-2. As live data comes in, the platform updates each service's status and publishes regular reliability scorecards.
-3. If errors begin growing too quickly, the platform sends early warning alerts so teams can investigate right away.
-4. When a service runs out of its allowed error room, the platform can automatically freeze new releases to prevent further disruption.
-5. In an emergency, an authorized leader can grant a formal override—protected by access permissions—which is tracked from creation until it is used.
+| Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
+| --- | --- | --- | --- | --- |
+| 1 | **Console** tab → **Create Service Level Objective definition** → **Create objective** | **Service Level Objective name**, **Service**, **Namespace**, **Owner group**, **Service Level Indicator kind** (*AVAILABILITY* or *LATENCY*), **Target (parts per million)** (for example, 999,000 means 99.9%), **Window (days)**, **Freeze mode** (*ENFORCE* or *AUDIT_ONLY*), **Custom Resource Definition family** (*SLOTH* or *PYRRA*), **Good events query**, and **Total events query** | Sets a measurable promise for service dependability and defines whether an exhausted error budget pauses releases or only records warnings | The objective appears in the **Service Level Objective definitions** table in *DRAFT* status |
+| 2 | **Console** tab → **Service Level Objective definitions** → **Activate** / **Evaluate** / **CRD** / **Retire** | Objective row | Moves drafts into live tracking, checks current error consumption, exports the operator definition, or retires old targets | **Evaluate** displays the current indicator score, remaining budget, and allowed vs. consumed errors; **Retire** asks for confirmation first |
+| 3 | **Console** tab → **Error budget gate** → **Check gate** or **Enforce gate** | **Service name**, **Deployment type** (*FEATURE*, *RELIABILITY*, *HOTFIX*, *BUGFIX*, or *ROLLBACK*), **Deployment ID** (required for **Enforce gate**), and optional **Override token (optional)** | Decides whether a planned release may proceed based on the service's remaining error budget | Shows **Deployment Allowed** or **Deployment Blocked** along with the reason and remaining budget |
+| 4 | **Console** tab → **Issue budget override** → **Issue override** | **Service Level Objective ID**, **Justification**, and **Time to Live (seconds)** (60 to 86,400) | Grants a documented, single-use emergency bypass when a frozen service urgently needs a release | Displays a **One-time override token** with a copy button so you can paste it into the gate check once |
+| 5 | **Console** tab → **Monthly reliability scorecards** → **Generate scorecard** | **Period month** (year-month format, such as *2026-12*) | Summarizes how many services met or breached their reliability promises each month | Adds the monthly scorecard showing **Services**, **Met**, **Breached**, and generation time |
+| 6 | **Settings** tab → **Objective** → **Service Level Objective target** | Default reliability percentage target | Records your team's baseline reliability expectation | Saved in this browser only |
+| 7 | **History** tab | Signed-in session | Displays live **SLOs** and **Scorecards** lists directly from the platform | Confirms stored definitions and scorecards |
+
+## Common mistakes & troubleshooting
+
+- **Enforce gate button is disabled:** You must enter a **Deployment ID** before clicking **Enforce gate**. Use **Check gate** if you only want a preview without recording a deployment decision.
+- **Lost the one-time override token:** For security, the override token is shown only once immediately after clicking **Issue override**. Copy it right away before refreshing or leaving the page; otherwise, issue a new override.
+- **Confused by parts per million:** Divide the number by 10,000 to read it as a percentage. For example, *999000* equals *99.9%*, and *995000* equals *99.5%*.
+
+## Real Platform Portal screen
+
+![Real Platform Portal screen for Service reliability goals](/screenshots/portal-slo-management.png)
+
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
 
 ## Current status
 
-Ready to use.
+Ready to use. Creating, activating, evaluating, exporting, and retiring objectives, running error budget gates, issuing one-time overrides, and generating monthly scorecards are live on the **Console** tab. The **Service Level Objective target** field on the **Settings** tab is currently saved in your browser only.
 
 ## Related guides
 

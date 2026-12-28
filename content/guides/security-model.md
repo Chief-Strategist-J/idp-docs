@@ -49,6 +49,19 @@ Before any change reaches customers, automated checkpoints double-check that it 
 
 The [Activity log](/docs/features/platform-audit-trail) writes down important events — such as new keys, access requests, denials, and approvals — in a linked record book where entries are only ever added, never quietly erased or rewritten. This makes reviews, compliance checks, and post-launch questions straightforward to answer.
 
+## Real screen preview
+
+![Real Platform Portal Policies screen showing automated safety checks](/screenshots/portal-policy-as-code.png)
+
+## What gets checked and why
+
+| Checkpoint | What it protects against | Plain-English outcome |
+| --- | --- | --- |
+| Closed-by-default access | Unapproved edits or leftover accounts after someone leaves | Requests without confirmed permission are always denied. |
+| Locked vault storage | Passwords or private keys copied into visible team notes | Other areas only hold a sealed label instead of the secret itself. |
+| Pre-launch rule checks | Risky updates reaching live customer spaces unchecked | Problems pause the launch before customers ever notice. |
+| Permanent activity log | Quiet deletions or confusion over who approved a change | Every major action is stamped and preserved for future review. |
+
 ## Common questions, answered plainly
 
 | Common worry | How the platform protects you |

@@ -1,40 +1,62 @@
 ---
 title: "One-Click Resource Setup"
-summary: "Lets authorized teams request cloud resources and dedicated hosting spaces without waiting on manual tickets or exposing passwords."
+summary: "Connect Google Cloud, provision hardened clusters and workload identity bindings, check security posture, and spot orphaned resources."
 order: 11
 updated: 2026-12-28
 ---
 
 # One-Click Resource Setup
 
-One-Click Resource Setup gives teams a safe, guided way to get the cloud resources and dedicated hosting spaces they need without filing back-and-forth support tickets. Behind the scenes, the platform confirms the requester has permission, pulls the right cloud credentials securely from the protected vault, and creates each team's hosting resources automatically.
-
-## Why it matters
-
-- **Much faster onboarding:** Teams get ready-to-use cloud spaces in minutes instead of waiting days for manual setup.
-- **No leaked passwords:** Cloud credentials are fetched directly from the protected vault rather than emailed or pasted into forms.
-- **Consistent standards:** Every newly created resource follows company defaults from day one.
+Open **Self-service** under **Developer Experience** in the left menu—or click **Connect Infra** in the top bar and choose **Open Self-service provisioning**—to set up cloud clusters and supporting cloud resources without waiting on manual tickets. On this screen you save your Google Cloud connection securely (credentials are write-only and never shown again), launch hardened Google Kubernetes Engine clusters, bind workload identities with ownership and cost-center tracking, verify compliance posture, and spot leftover cloud resources that are no longer tied to active apps.
 
 ## How the flow works
 
 ```mermaid
 flowchart LR
-    A["Team submits setup request"] --> B["Permission check"]
-    B --> C["Credentials fetched from vault"]
-    C --> D["Cloud resources prepared"]
-    D --> E["Dedicated hosting space ready for use"]
+    A["Save Google Cloud connection"] --> B["Provision cluster or identity binding"]
+    B --> C["Credentials stored safely in vault"]
+    C --> D["Validate cluster posture"]
+    D --> E{"Compliant?"}
+    E -->|"Yes"| F["Ready for workloads"]
+    E -->|"No"| G["Review drift count and fix"]
+    F --> H["Reconcile ledger for orphaned items"]
 ```
 
-## Step by step
+## Step-by-step guide
 
-1. **Request what you need:** An authorized team member submits a self-service request for a cloud resource or dedicated hosting space.
-2. **Verify access:** The platform checks that the requester is allowed to create resources for that team.
-3. **Retrieve protected credentials:** Cloud access details are resolved silently through the protected secrets vault so no one handles raw keys.
-4. **Deliver the ready space:** The platform creates the requested resources and hands back a ready-to-use hosting environment.
+Use the **Console** tab (or the quick **Connect Infra** menu in the top bar for cloud connection checks) to configure and provision resources. The **Settings** tab shows approval timing defaults, **History** shows live clusters, and **Create & Run** provides guided walkthroughs.
+
+| Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
+| --- | --- | --- | --- | --- |
+| 1 | **Top bar → Connect Infra** (optional quick check) | Choose the **Google (GCP)**, **AWS**, or **ArgoCD** tab. | Lets you quickly save or check your Google Cloud connection and see whether GitOps synchronization is answering. (Amazon Web Services connection setup is not yet available from this quick menu.) | Shows a green **Connected** badge for Google Cloud once configured, or links straight to **Self-service**. |
+| 2 | **Self-service → Console → Google Cloud Platform connection** → **Save GCP connection** (or **Update GCP connection**) | **GCP Project ID**, **Container API base URL**, **GCP credential** (write-only), **Poll interval (seconds)** (whole number above 0), and **Operation timeout (seconds)** (whole number above 0). | Required before you can provision clusters. Your credential goes directly into Secrets Management and is never displayed again. | The connection card turns green showing the active project, credential reference, polling interval, timeout, and last updated time. |
+| 3 | **Self-service → Console → Provision hardened Google Kubernetes Engine cluster** → **Provision cluster** | **Cluster ID**, **Project ID**, **Location** (defaults to us-central1), **Release channel** (Rapid, Regular, or Stable), **Etcd Key Management Service key**, and toggles for **Private nodes & endpoint** (on by default) and **Backup for Google Kubernetes Engine** (on by default). | Creates a security-hardened cluster with private networking, encrypted secrets storage, and scheduled backups turned on from day one. | The new cluster appears in the **Clusters** table with its status (such as Provisioning, Ready, Degraded, Non-compliant, or Failed) and posture badge. |
+| 4 | **Self-service → Console → Provision Workload Identity binding** → **Provision cloud resource** | **Google Service Account email**, **Kubernetes Service Account name**, **Namespace**, **Workload ID**, **Owner**, and **Cost center**. | Connects an app inside a cluster to the right cloud permissions while tagging who owns it and which cost center pays for it—no static key files required. | Generates and displays the cloud resource setup manifest along with its unique resource ID. |
+| 5 | **Self-service → Console → Clusters** table → **Validate posture** | Click **Validate posture** on any cluster row (use **Refresh** to reload). | Checks whether the live cluster still meets required security controls and flags any configuration drift. | A posture banner displays Compliant or Non-compliant, how many checks passed, and the drift count. |
+| 6 | **Self-service → Console → Reconcile cloud resource ledger** → **Reconcile ledger** | **Active workload IDs (comma-separated)**. | Compares every managed cloud resource against currently active workloads so forgotten resources can be spotted and cleaned up. | Three summary cards show **Managed**, **Active**, and **Orphaned** counts—marked **Clean** or **Needs cleanup**. |
+| 7 | **Settings** tab (1 setting) | **Approval timeout** — maximum time a provisioning request stays pending before expiring. | Prevents stale requests from sitting open indefinitely waiting for sign-off. | Currently saved in your browser only while shared server settings are being connected. |
+
+### Step 1 visual: Quick-connect your cloud from the top bar
+
+![Top-bar Connect Infra popover open to the Google GCP tab](/screenshots/step-quick-connect-infra.png)
+
+Click **Connect Infra** in the top bar from any screen to open this quick panel, switch between **Google (GCP)**, **AWS**, and **ArgoCD**, enter your Google Cloud project details and write-only credential, and click **Open Self-service provisioning** when you are ready to launch resources.
+
+## Common mistakes & troubleshooting
+
+- **Cluster provisioning blocked before saving a connection:** You must save a valid **Google Cloud Platform connection** first. If you see an orange warning banner, fill in all five fields—including positive whole numbers for **Poll interval (seconds)** and **Operation timeout (seconds)**—and click **Save GCP connection**.
+- **Credential field appears empty when revisiting the form:** That is intentional for security. The **GCP credential** is write-only and stored safely in Secrets Management; re-enter it only when updating the connection.
+- **Need to connect Amazon Web Services from Connect Infra:** The quick **Connect Infra** popover currently supports persisting Google Cloud settings only and shows a notice for Amazon Web Services. Use **Connectors** under **Infrastructure** for federated Amazon Web Services and Microsoft Azure connections.
+
+## Real Platform Portal screen
+
+![Real Platform Portal screen for One-Click Resource Setup](/screenshots/portal-self-service-provisioning.png)
+
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
 
 ## Current status
 
-**Ready to use** — Self-service cloud resource requests, dedicated team hosting setup, permission checks, and vault-backed credentials are active.
+**Ready to use** — Google Cloud connection setup, hardened cluster provisioning, posture validation, Workload Identity bindings, resource manifest generation, and orphaned-resource ledger reconciliation are active. Values in the **Settings** tab are currently stored in your browser only.
 
 ## Related guides
 

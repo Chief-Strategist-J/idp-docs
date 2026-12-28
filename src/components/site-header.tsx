@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils";
 const NAV_LINKS = [
   { href: "/", label: "Overview" },
   { href: "/docs/guides/deployment-pipeline", label: "Release flow" },
-  { href: "/modules", label: "Capabilities" },
+  { href: "/docs/guides/visual-tour", label: "Visual tour" },
+  { href: "/modules", label: "Categories" },
   { href: "/docs/guides/introduction", label: "Guide" },
 ];
 
@@ -21,7 +22,7 @@ export function SiteHeader({ searchEntries }: { searchEntries: SearchEntry[] }) 
 
   return (
     <header className="sticky top-0 z-40 h-[var(--header-height)] w-full border-b border-[var(--color-border-subtle)] bg-[var(--color-bg-canvas)]/95 backdrop-blur">
-      <div className="mx-auto flex h-full max-w-[90rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="flex h-full w-full items-center justify-between gap-4 px-4 sm:px-5 lg:px-6">
         <div className="flex min-w-0 items-center gap-6">
           <Link
             href="/"
@@ -41,7 +42,9 @@ export function SiteHeader({ searchEntries }: { searchEntries: SearchEntry[] }) 
                 link.href === "/"
                   ? pathname === "/"
                   : link.href === "/docs/guides/introduction"
-                    ? pathname.startsWith("/docs") && pathname !== "/docs/guides/deployment-pipeline"
+                    ? pathname.startsWith("/docs") &&
+                      pathname !== "/docs/guides/deployment-pipeline" &&
+                      pathname !== "/docs/guides/visual-tour"
                     : pathname.startsWith(link.href);
               return (
                 <Link

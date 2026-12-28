@@ -19,7 +19,7 @@ export default function ModulesPage() {
   const activeCount = PLATFORM_MODULES.filter((m) => m.status === "active").length;
 
   return (
-    <div className="mx-auto max-w-[90rem] px-4 py-10 sm:px-6 lg:px-8">
+    <div className="w-full px-3 py-8 sm:px-5 lg:px-6">
       <div className="mb-8 flex flex-col gap-6 border-b border-[var(--color-border-subtle)] pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-[65ch]">
           <h1 className="text-3xl font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">

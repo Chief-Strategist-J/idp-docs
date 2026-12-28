@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { slugifyHeading, titleFromFilename } from "./utils";
+import { MODULE_DOMAINS, PLATFORM_MODULES } from "./modules";
 
 // Strictly self-contained content root inside idp-docs/ (no parent repo reads).
 const CONTENT_DIR = path.join(process.cwd(), "content");
@@ -47,12 +48,34 @@ export interface SearchEntry {
   excerpt: string;
 }
 
-const SECTION_LABELS: Record<string, { label: string; order: number }> = {
-  guides: { label: "Guides", order: 1 },
-  features: { label: "Feature modules", order: 2 },
-  operations: { label: "Operations", order: 3 },
-  decisions: { label: "Decisions", order: 4 },
-};
+const DOMAIN_LABEL_BY_ID = new Map(MODULE_DOMAINS.map((d) => [d.id, d.label]));
+const DOMAIN_ORDER_BY_ID = new Map(MODULE_DOMAINS.map((d, i) => [d.id, i + 1]));
+const MODULE_BY_ID = new Map(PLATFORM_MODULES.map((m) => [m.id, m]));
+
+function resolveSection(normalizedRel: string): { label: string; groupOrder: number } {
+  const parts = normalizedRel.split("/");
+  const topFolder = parts[0] || "guides";
+
+  if (topFolder === "guides") {
+    return { label: "Start here", groupOrder: 0 };
+  }
+
+  if (topFolder === "features" && parts[1]) {
+    const modId = parts[1].replace(/\.md$/i, "");
+    const mod = MODULE_BY_ID.get(modId);
+    if (mod) {
+      return {
+        label: DOMAIN_LABEL_BY_ID.get(mod.domain) ?? "Capabilities",
+        groupOrder: DOMAIN_ORDER_BY_ID.get(mod.domain) ?? 5,
+      };
+    }
+    return { label: "Other topics", groupOrder: 9 };
+  }
+
+  if (topFolder === "operations") return { label: "Operations", groupOrder: 7 };
+  if (topFolder === "decisions") return { label: "Decisions", groupOrder: 8 };
+  return { label: titleFromFilename(topFolder), groupOrder: 10 };
+}
 
 function walkMarkdownFiles(dir: string, baseDir: string = dir): string[] {
   if (!fs.existsSync(dir)) return [];
@@ -110,11 +133,7 @@ export function getAllDocs(): DocItem[] {
     const normalized = rel.replace(/\\/g, "/");
     const slug = normalized.replace(/\.md$/i, "");
     const abs = path.join(CONTENT_DIR, rel);
-    const topFolder = normalized.split("/")[0] || "guides";
-    const sectionMeta = SECTION_LABELS[topFolder] ?? {
-      label: titleFromFilename(topFolder),
-      order: 10,
-    };
+    const sectionMeta = resolveSection(normalized);
 
     let title = titleFromFilename(path.basename(rel));
     let order = 50;
@@ -142,7 +161,7 @@ export function getAllDocs(): DocItem[] {
       slug,
       title,
       section: sectionMeta.label,
-      order: sectionMeta.order * 1000 + order,
+      order: sectionMeta.groupOrder * 1000 + order,
       summary,
       filePath: abs,
       sourceLabel: `content/${normalized}`,
@@ -189,7 +208,13 @@ export function getDocBySlug(slugParts: string[]): DocContent | null {
 
 export function getDocsNav(): NavGroup[] {
   const all = getAllDocs();
-  const groupOrder = ["Guides", "Feature modules", "Operations", "Decisions"];
+  const groupOrder = [
+    "Start here",
+    ...MODULE_DOMAINS.map((d) => d.label),
+    "Operations",
+    "Decisions",
+    "Other topics",
+  ];
   const map = new Map<string, DocItem[]>();
 
   for (const doc of all) {
@@ -217,7 +242,7 @@ export function getFeatureDocArtifacts(featureId: string): Array<{ slug: string;
     .filter((d) => d.slug === `features/${featureId}` || d.slug.startsWith(`features/${featureId}/`))
     .map((d) => ({
       slug: d.slug,
-      label: d.slug === `features/${featureId}` ? "Reference" : titleFromFilename(path.basename(d.filePath)),
+      label: d.slug === `features/${featureId}` ? "Guide" : titleFromFilename(path.basename(d.filePath)),
     }));
 }
 

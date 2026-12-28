@@ -1,48 +1,117 @@
 ---
 title: "Release Coordinator"
-summary: "Guides every software update from initial request through safety checks, setup, approval, and final launch."
+summary: "Launch a service from source code or an existing image, follow the 4-stage build and rollout pipeline, inspect logs, and redeploy or roll back past releases."
 order: 1
 updated: 2026-12-28
 ---
 
 # Release Coordinator
 
-The Release Coordinator acts like an air-traffic controller for every update your teams publish. It keeps track of each release from start to finish, pauses for required approvals or safety checks, and makes sure nothing moves forward if a critical check fails. If a release is cancelled, rejected, or runs into trouble, it records the exact outcome and restores things cleanly.
-
-## Why it matters
-
-- **Fewer surprises during launches:** Every update follows the same repeatable path, so important safety checks are never skipped under deadline pressure.
-- **Clear accountability:** Leaders and operations teams can see whether a release was approved, rejected, completed, paused, or cancelled at any moment.
-- **Faster recovery when plans change:** Because progress is saved at every stage, an interrupted update never gets stuck in limbo or half-finished.
+The **Deployments** screen turns your code or pre-built application package into a live running service. In one place, you pick the source revision, choose how it should be built, select where and how it should roll out, and then follow its live 4-stage progress from start to finish. You can also browse every past deployment, redeploy a proven version, or roll back to the previous good release.
 
 ## How the flow works
 
 ```mermaid
-flowchart LR
-    A["Update is requested"] --> B["Security and readiness checks"]
-    B --> C{"Approvals needed?"}
-    C -->|"Yes"| D["Reviewer approves or rejects"]
-    C -->|"No"| E["Launch runs in cloud hosting"]
-    D -->|"Approved"| E
-    D -->|"Rejected"| F["Update stopped and recorded"]
-    E --> G["Release marked complete or cancelled"]
+flowchart TD
+    A["Check Requirements & settings"] --> B["1. Source & Service: pick repository, branch, commit, and service"]
+    B --> C["2. Build & Artifact: choose build mode"]
+    C --> D["3. Target & Rollout: pick service, environment, port, and strategy plan"]
+    D --> E["Click Deploy service"]
+    E --> F["Build & Run Process tracks 4 stages"]
+    F --> G{"All stages passed?"}
+    G -->|"Yes"| H["Service live — View in Kubernetes or open endpoint"]
+    G -->|"No"| I["Inspect Everything to fix and Build logs"]
+    H --> J["Run History: deploy again or roll back"]
 ```
 
-## Step by step
+## Step-by-step guide
 
-1. **Request received:** A team submits a new version of an application to go live, and the coordinator opens a tracked release record.
-2. **Safety checks run:** Before anything touches a live environment, the update must pass security screening and readiness checks.
-3. **Human review when required:** Sensitive releases wait for an authorized reviewer to approve or reject the change, and that decision is permanently logged.
-4. **Guided launch:** Once cleared, the coordinator oversees setup and rollout so the new version replaces the old one smoothly.
-5. **Final outcome recorded:** When the work wraps up, teams receive a clear status showing whether the release succeeded, failed, was reversed, or was cancelled.
+The screen is organized into three main tabs: **Deploy**, **Build & Run Process**, and **Run History**. Below those tabs is a separate **Application deployments** section for teams managing multi-environment application records and pending approvals.
+
+| Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
+| --- | --- | --- | --- | --- |
+| 1 | **Deploy** → **Requirements & settings** | Review any item marked **Needs attention**; click **Show details** to edit editable settings and click **Save** | Confirms critical platform prerequisites are ready before you spend time waiting on a build | The banner switches to green when all critical items are ready |
+| 2 | **Deploy** → **1. Source & Service** → **Repository**, **Branch**, **Commit** | A repository already registered under **Source control**, the branch you want to release, and the exact commit | Pins the release to an exact version of your code so every running service is traceable | Selecting a branch picks its latest commit automatically; choosing a commit scans it for deployable services |
+| 3 | **Deploy** → **1. Source & Service** → **Search services** cards & **Dockerfile details** | Select one deployable service card (detected from a Compose file or build recipe) | Tells the platform which application inside the repository to build and reveals its exposed port | If only one buildable service exists, it is selected for you; **Service** and **Port** may auto-fill |
+| 4 | **Deploy** → **2. Build & Artifact** → **Build mode** | Choose **Server build**, **CI build** (marked premium when applicable), or **Local** | Decides whether the platform builds for you, your repository's own automation builds it, or you supply a package you already built | If you pick **Local**, two extra fields appear below |
+| 5 | **Deploy** → **2. Build & Artifact** → **Image repository** & **Image digest** (Local builds only) | The registry location and unique image fingerprint | Guarantees the exact image you built is what gets deployed | Not shown for server or CI builds because the platform produces and tracks the image automatically |
+| 6 | **Deploy** → **3. Target & Rollout** → **Service** | Pick an existing service or choose **+ Create new service** | Links this deployment to its owner, history, and rollback records | Selecting **+ Create new service** opens a quick creation dialog without leaving the page |
+| 7 | **Deploy** → **3. Target & Rollout** → **Environment** | Pick an environment or choose **+ Create new environment** | Sets where the service will run (such as test or production) and assigns its hosting area | Selecting **+ Create new environment** opens a quick creation dialog |
+| 8 | **Deploy** → **3. Target & Rollout** → **Port** | A port number between 1 and 65535 | Tells the platform which port your application listens on | Often filled in automatically when detected from your build recipe |
+| 9 | **Deploy** → **3. Target & Rollout** → **Strategy plan** (and read-only **Replicas**) | Optional saved rollout plan, or choose **+ Create new strategy plan** | Controls how traffic moves (for example, gradually) and how many copies run | When a plan is chosen, **Replicas** appears automatically as a read-only number from that plan |
+| 10 | **Deploy** → Click **Deploy service** | All required fields completed and signed-in session active | Starts the coordinated deployment and saves your progress at every step | Switches you to **Build & Run Process** and tracks the active run automatically |
+| 11 | **Build & Run Process** → **Build & run process** & **Run details** | None (updates live while running) | Shows the 4-stage progress bar, **Source**, **Build**, and **Deployment** summary tables, **Stages**, and **Build logs** | When ready, use **View in Kubernetes** or click the live endpoint link if one is shown |
+| 12 | **Run History** → **Recent runs** | Click **View process & details**, **View in Kubernetes**, **Deploy this version again**, or **Roll back to the previous good version** | Lets you audit past releases, quickly re-launch a proven package, or undo a bad release with a logged reason | Redeploying or rolling back creates a new tracked run and switches to **Build & Run Process** |
+
+### Launching a service from start to finish
+
+1. **Sign in and check readiness:** Make sure you are signed in from the top bar. On the **Deploy** tab, glance at **Requirements & settings**; if any critical item says **Needs attention**, expand **Show details** to see why it matters and how to fix it.
+2. **Pick your code (1. Source & Service):** Choose a **Repository**, then a **Branch**, then a **Commit**. Once a commit is chosen, service cards appear automatically. Use **Search services** if the repository has many services, click the card you want to launch, and review **Dockerfile details** if shown.
+3. **Choose how it is built (2. Build & Artifact):** Pick your **Build mode**. If you choose a local build, fill in **Image repository** and **Image digest**. For server or CI builds, the platform handles those details for you.
+4. **Pick the destination (3. Target & Rollout):** Select your **Service**, **Environment**, **Port**, and optional **Strategy plan**. If a service, environment, or plan does not exist yet, choose the **+ Create new ...** option directly inside the dropdown.
+5. **Start and follow the launch:** Click **Deploy service**. The portal moves to **Build & Run Process**, showing the 4-stage progress bar and updating automatically until the run finishes. If a stage fails, scroll down to **Everything to fix** and **Build logs** to read the exact plain-language guidance and output.
+6. **Review or undo from Run History:** Open **Run History** to view every past deployment. On any completed (**Ready**) release, you can click **Deploy this version again** to re-run that exact image, or **Roll back to the previous good version** to compare **Running now** with **Will be restored**, pick a **Reason**, and confirm.
+
+#### Deploy tab — Source & Build
+
+Look at the readiness bar at the top first (**Check again** or **Details**), then fill in **1. SOURCE & SERVICE** by picking your **Repository**, **Branch**, and **Commit**, followed by **Build mode** under **2. BUILD & ARTIFACT**. Locking in both the exact code version and how it is built ensures every release is repeatable and easy to trace later.
+
+![Deployments Deploy tab showing the readiness bar, Source & Service selectors, and Build & Artifact build mode picker](/screenshots/step-deploy-1-form.png)
+
+#### Deploy tab — Target & Rollout
+
+Scroll down the **Deploy** tab to **3. TARGET & ROLLOUT**, choose the **Service**, **Environment**, **Port**, and optional **Strategy plan**, and then click the green **Deploy service** button. This step decides where your application runs and how traffic moves during the update, while the **Pending approvals** and **Application deployments** areas appear right below.
+
+![Deployments Deploy tab lower section showing Target & Rollout fields, the green Deploy service button, and the Pending approvals and Application deployments sections below](/screenshots/step-deploy-2-target.png)
+
+#### Build & Run Process tab
+
+After clicking **Deploy service**, follow progress on **Build & Run Process** (when no run is active yet, click **Go to Deploy** to start one) and scroll down to monitor **Pending approvals** and **Application deployments**. Watching this screen lets you track all four launch stages in one place and review any multi-environment deployments waiting for a decision.
+
+![Deployments Build & Run Process tab showing the empty-run Go to Deploy button above the Pending approvals and Application deployments sections](/screenshots/step-deploy-3-process.png)
+
+#### Run History tab
+
+Open **Run History** and click **Refresh runs** whenever you want to check the **Recent runs** table for past launches and rollback records. Having this complete history makes it simple to confirm what ran earlier, re-launch a proven version, or undo a bad release with a logged reason.
+
+![Deployments Run History tab showing the Recent runs audit table and Refresh runs button](/screenshots/step-deploy-4-history.png)
+
+#### Settings tab
+
+Open **Settings** and use **Find in 2 settings...** to review the default **Rollout strategy** and **Replicas** count used when a launch request leaves those blank. Notice the banner at the top explaining these defaults are currently saved in your browser only and are not yet applied by the shared server.
+
+![Deployments Settings tab showing the browser-only notice and the Rollout strategy and Replicas default fields](/screenshots/step-deploy-5-settings.png)
+
+### Managing Application deployments and approvals
+
+Below the three tabs, the **Application deployments** section lets teams complete a separate three-step setup:
+
+1. **1. Register an application:** Enter **Application name** (required) plus optional display name, description, owner team, repository, branch, build recipe details, and image registry details, then click **Register application**.
+2. **2. Add an environment:** Select the **Application**, enter **Environment name**, choose **Runs on** (**Kubernetes** or **Docker**), fill in the matching cluster/namespace or Docker host details, optionally check **Deployments here require approval**, and click **Add environment**.
+3. **3. Deploy:** Choose the **Environment**, enter image details, **Replicas**, **Strategy** (**Rolling** or **Recreate**), optional ports, CPU/memory, health checks, start command, reason, and (for Kubernetes) **Join the service mesh** and network fields, then click **Deploy**.
+4. **Pending approvals:** Any deployment waiting on review appears in the **Pending approvals** table above, where reviewers can click **Approve** or enter a **Reason for rejection** and click **Reject**.
+
+## Common mistakes & troubleshooting
+
+- **No repositories or services showing up:** Repositories must be registered under **Source control** before they appear in **1. Source & Service**. If a commit shows no Dockerfile or Compose service, pick a different branch or commit that contains one.
+- **CI build cannot start:** A CI build requires a **Branch** to be selected (not just a commit). If the platform tells you the build workflow is missing from your repository, use the action banner shown right below the form or on the **Build & Run Process** tab.
+- **Live updates paused:** If a deployment runs for a very long time or encounters repeated connection errors, live updates pause automatically. Click **Resume live updates** or **Refresh runs** to check the latest status.
+- **Environments requiring approval in Application deployments:** On the newer **Application deployments** form, checking **Deployments here require approval** displays a warning that the platform cannot verify those approvals automatically yet, so new requests to that environment will be refused.
+
+## Real Platform Portal screen
+
+![Real Platform Portal screen for Release Coordinator](/screenshots/portal-deployment-orchestrator.png)
+
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
 
 ## Current status
 
-**Ready to use** — This capability is active and coordinates end-to-end releases across the platform.
+**Ready to use** — Guided deployments, source and service discovery, server/CI/local build options, the 4-stage progress pipeline, detailed logs, redeploys, and rollbacks are active. Approval verification for the newer **Application deployments** sub-section is still being completed.
 
 ## Related guides
 
 - [Deployment pipeline overview](/docs/guides/deployment-pipeline)
+- [Code Home Connections](/docs/features/source-control-integration)
 - [Safe Rollout Options](/docs/features/deployment-strategies)
 - [Automatic Safety Rewind](/docs/features/automated-rollback)
 - [Image security screening](/docs/features/image-security)

@@ -26,23 +26,23 @@ export function PipelineWireframe() {
       {/* Layered dark-green SVG flow */}
       <div className="min-w-0 flex-1">
         <svg
-          viewBox="0 0 420 330"
+          viewBox="0 0 520 400"
           role="img"
           aria-label="Five-step visual journey from Identity and permissions to Everyday health and cost care"
-          className="mx-auto w-full max-w-[430px] overflow-visible"
+          className="mx-auto w-full max-w-[660px] overflow-visible"
         >
           <line
-            x1="185"
+            x1="230"
             y1="26"
-            x2="185"
-            y2="306"
+            x2="230"
+            y2="376"
             stroke="var(--color-border-strong)"
-            strokeWidth="1"
+            strokeWidth="1.2"
             strokeDasharray="3 4"
           />
 
           {PIPELINE_LAYERS.map((layer, index) => {
-            const y = 38 + index * 58;
+            const y = 40 + index * 72;
             const isActive = layer.id === activeId;
             const strokeColor = isActive
               ? "var(--color-accent-solid)"
@@ -60,47 +60,47 @@ export function PipelineWireframe() {
                 onClick={() => setActiveId(layer.id)}
               >
                 <path
-                  d={`M 296 ${y + 16} L 328 ${y + 16}`}
+                  d={`M 390 ${y + 20} L 428 ${y + 20}`}
                   fill="none"
                   stroke={strokeColor}
-                  strokeWidth={isActive ? 1.6 : 1}
+                  strokeWidth={isActive ? 1.8 : 1.1}
                   strokeDasharray={isActive ? undefined : "2 3"}
                 />
                 <circle
-                  cx="330"
-                  cy={y + 16}
-                  r={isActive ? 3.5 : 2.5}
+                  cx="430"
+                  cy={y + 20}
+                  r={isActive ? 4 : 3}
                   fill={isActive ? "var(--color-accent-solid)" : "var(--color-border-strong)"}
                 />
 
                 <polygon
-                  points={`185,${y - 10} 296,${y + 16} 185,${y + 42} 74,${y + 16}`}
+                  points={`230,${y - 16} 418,${y + 20} 230,${y + 56} 42,${y + 20}`}
                   fill={fillColor}
                   stroke={strokeColor}
-                  strokeWidth={isActive ? 1.85 : 1.15}
+                  strokeWidth={isActive ? 2 : 1.25}
                 />
                 <polyline
-                  points={`74,${y + 16} 74,${y + 22} 185,${y + 48} 296,${y + 22} 296,${y + 16}`}
+                  points={`42,${y + 20} 42,${y + 28} 230,${y + 64} 418,${y + 28} 418,${y + 20}`}
                   fill="none"
                   stroke={strokeColor}
-                  strokeWidth={isActive ? 1.3 : 0.9}
+                  strokeWidth={isActive ? 1.4 : 1}
                   opacity={isActive ? 0.9 : 0.5}
                 />
 
                 <text
-                  x="185"
-                  y={y + 20}
+                  x="230"
+                  y={y + 25}
                   textAnchor="middle"
-                  className="text-[11px] font-semibold"
+                  className="text-[12.5px] font-semibold"
                   fill={isActive ? "var(--color-accent-text)" : "var(--color-text-primary)"}
                 >
                   {layer.stepLabel} · {layer.title}
                 </text>
 
                 <text
-                  x="342"
-                  y={y + 20}
-                  className="text-[10px]"
+                  x="442"
+                  y={y + 25}
+                  className="text-[12px] font-medium"
                   fill={isActive ? "var(--color-accent-text)" : "var(--color-text-tertiary)"}
                 >
                   {isActive ? "Selected" : "View"}
