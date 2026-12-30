@@ -41,7 +41,7 @@ The screen is organized into three main tabs: **Deploy**, **Build & Run Process*
 | 9 | **Deploy** → **3. Target & Rollout** → **Strategy plan** (and read-only **Replicas**) | Optional saved rollout plan, or choose **+ Create new strategy plan** | Controls how traffic moves (for example, gradually) and how many copies run | When a plan is chosen, **Replicas** appears automatically as a read-only number from that plan |
 | 10 | **Deploy** → Click **Deploy service** | All required fields completed and signed-in session active | Starts the coordinated deployment and saves your progress at every step | Switches you to **Build & Run Process** and tracks the active run automatically |
 | 11 | **Build & Run Process** → **Build & run process** & **Run details** | None (updates live while running) | Shows the 4-stage progress bar, **Source**, **Build**, and **Deployment** summary tables, **Stages**, and **Build logs** | When ready, use **View in Kubernetes** or click the live endpoint link if one is shown |
-| 12 | **Run History** → **Recent runs** | Click **View process & details**, **View in Kubernetes**, **Deploy this version again**, or **Roll back to the previous good version** | Lets you audit past releases, quickly re-launch a proven package, or undo a bad release with a logged reason | Redeploying or rolling back creates a new tracked run and switches to **Build & Run Process** |
+| 12 | **Run History** → **Recent runs** | Click **View process & details**, **View in Kubernetes**, **Start / restart**, or **Roll back to the previous good version** | Lets you audit past releases, quickly re-launch a proven package, or undo a bad release with a logged reason | Redeploying or rolling back creates a new tracked run and switches to **Build & Run Process** |
 
 ### Launching a service from start to finish
 
@@ -50,7 +50,7 @@ The screen is organized into three main tabs: **Deploy**, **Build & Run Process*
 3. **Choose how it is built (2. Build & Artifact):** Pick your **Build mode**. If you choose a local build, fill in **Image repository** and **Image digest**. For server or CI builds, the platform handles those details for you.
 4. **Pick the destination (3. Target & Rollout):** Select your **Service**, **Environment**, **Port**, and optional **Strategy plan**. If a service, environment, or plan does not exist yet, choose the **+ Create new ...** option directly inside the dropdown.
 5. **Start and follow the launch:** Click **Deploy service**. The portal moves to **Build & Run Process**, showing the 4-stage progress bar and updating automatically until the run finishes. If a stage fails, scroll down to **Everything to fix** and **Build logs** to read the exact plain-language guidance and output.
-6. **Review or undo from Run History:** Open **Run History** to view every past deployment. On any completed (**Ready**) release, you can click **Deploy this version again** to re-run that exact image, or **Roll back to the previous good version** to compare **Running now** with **Will be restored**, pick a **Reason**, and confirm.
+6. **Review or undo from Run History:** Open **Run History** to view every past deployment. On any finished release you can click **Start / restart**: a release the platform built is rebuilt from its stored commit and Dockerfile (so it works even when the old image is gone), any other is deployed again by its stored image. On a **Ready** release you can also use **Roll back to the previous good version** to compare **Running now** with **Will be restored**, pick a **Reason**, and confirm.
 
 #### Deploy tab — Source & Build
 
@@ -121,7 +121,7 @@ Not in one blind jump if you choose a strategy plan. The platform runs all four 
 It prevents you from waiting through a full build only to hit a predictable failure at the end. Checking and saving those prerequisites up front turns a long troubleshooting loop into a quick fix before launch.
 
 **Can we re-run an older version without digging through old code?**
-Yes. Open Run History, find any completed release marked Ready, and click Deploy this version again—or pick Roll back to the previous good version to compare what is running now with what will be restored and record your reason.
+Yes. Open Run History, find any finished release, and click Start / restart—or pick Roll back to the previous good version to compare what is running now with what will be restored and record your reason.
 
 ## Common mistakes & troubleshooting
 
