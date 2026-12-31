@@ -2,14 +2,14 @@
 title: Visual tour & screenshots
 summary: Real screenshots of the actual Platform Portal screens organized across the end-to-end journey.
 order: 6
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # Platform Portal visual tour
 
 Every screenshot on this page comes directly from the **real Platform Portal** that teams use every day — dark green theme, live navigation categories, and step-by-step action consoles.
 
-> Note: These screens were captured in signed-out preview mode so no private customer or team data is exposed. Once signed in, live service details and history appear inside each console.
+> Note: These screens were captured in signed-out preview mode so no private customer or team data is exposed. Once signed in, live service details and history appear inside each console. Since these captures were taken, add and edit forms and deployment run details moved to full pages with a back arrow instead of pop-up dialogs, and the **Deploy** tab gained a **Cluster** picker preselecting the platform's own cluster.
 
 ## End-to-end portal journey
 
@@ -115,6 +115,10 @@ The home view displays all platform categories on the left sidebar, quick setup 
 ### One-click resource setup
 
 ![Real Platform Portal Self-service screen](/screenshots/portal-self-service-provisioning.png)
+
+### Server deployments *(screenshot pending)*
+
+Open **Infrastructure → Server deployments** (or manage server connections inside **Connectors**) to register SSH hosts, confirm fingerprints, install Docker and a web server, manage DNS and HTTPS certificates, and deploy or roll back apps. Read the full guide in [Direct server deployments](/docs/features/server-deployment). A portal screenshot for this newly added screen has not been captured yet.
 
 ## 4. Safety & access
 

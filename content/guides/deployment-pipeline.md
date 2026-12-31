@@ -2,7 +2,7 @@
 title: How a release goes live
 summary: Follow an update step by step, from the moment a team submits it to steady day-to-day operation.
 order: 3
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # How a release goes live
@@ -37,7 +37,9 @@ Next, automated checkpoints inspect the update for known risks, missing approval
 
 Once safety checks pass, the platform prepares the destination workspace, starts the updated service, and guides customer traffic over smoothly using an automated workflow.
 
-- **Capabilities involved:** [Release coordinator](/docs/features/deployment-orchestrator), [Gradual rollout options](/docs/features/deployment-strategies), [Keeping live systems in sync](/docs/features/gitops-reconciliation), [Private service connections](/docs/features/mesh), [Directing customer traffic](/docs/features/routing), and [Running live services](/docs/features/kubernetes-workload-provisioning).
+- **Capabilities involved:** [Release coordinator](/docs/features/deployment-orchestrator), [Gradual rollout options](/docs/features/deployment-strategies), [Keeping live systems in sync](/docs/features/gitops-reconciliation), [Private service connections](/docs/features/mesh), [Directing customer traffic](/docs/features/routing), [Running live services](/docs/features/kubernetes-workload-provisioning), and [Direct server deployments](/docs/features/server-deployment) (when publishing to your own SSH server).
+- **Cluster selection:** The deploy form includes a **Cluster** picker that preselects the platform's own cluster (other clusters are rejected by the backend). If your team needs a new cluster, **Create new cluster (Google Cloud)** opens a full-page form.
+- **Automatic route publishing:** When publishing a service host, approved app route and gateway changes are applied right away when no extra approval is required; changes still waiting for approval are left untouched.
 - **Promise:** While a gradual rollout is underway, conflicting manual edits are blocked so the transition stays calm and predictable.
 
 ## Stage 4 — Safety net and release pause
@@ -75,6 +77,7 @@ After a release settles in, day-to-day stewardship takes over so teams can spot 
 - **Before launch:** The release pauses with a plain-language reason. Nothing in the live environment is changed.
 - **During rollout:** The platform keeps the healthy version running and guides you through rolling back or pausing further releases.
 - **After launch:** Alerts notify the right team, dashboards highlight what changed, and the activity log shows who approved the update and when.
+- **Starting again after a stop or restart:** In **Deployments** run history, clicking **Start / restart** rebuilds a platform-built image from the stored commit and `Dockerfile` if the old image is no longer on the cluster, then replaces the running version.
 
 ## How the platform pauses and recovers
 

@@ -2,7 +2,7 @@
 title: Introduction
 summary: What this platform does, who it helps, and how to find your way around the manual.
 order: 1
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # Welcome to the platform
@@ -86,7 +86,7 @@ flowchart TD
 | [Getting started guide](/docs/guides/quick-start) | A gentle walkthrough for your first visit and first test request |
 | [Safety, access, and trust](/docs/guides/security-model) | How approvals, customer privacy, sensitive details, and records are protected |
 
-You can also browse individual capability pages whenever you want more detail on a specific topic, such as the [Service directory](/docs/features/service-catalog), [Separate workspaces](/docs/features/environment-management), or [Spending visibility](/docs/features/cost-allocation).
+You can also browse individual capability pages whenever you want more detail on a specific topic, such as the [Service directory](/docs/features/service-catalog), [Separate workspaces](/docs/features/environment-management), [Direct server deployments](/docs/features/server-deployment), or [Spending visibility](/docs/features/cost-allocation).
 
 ## Real screen preview
 

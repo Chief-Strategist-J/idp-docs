@@ -2,7 +2,7 @@
 title: "Managed App Hosting"
 summary: "Launch hardened application workloads with clear safety limits, track incident events, and inspect live clusters and Docker hosts."
 order: 8
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # Managed App Hosting
@@ -27,7 +27,7 @@ Use **Workloads → Console** to submit and track workloads, **Settings** to rev
 
 | Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
 | --- | --- | --- | --- | --- |
-| 1 | **Workloads → Console → Provision hardened Kubernetes workload** (identity & image) | **Tenant ID** (filled from your sign-in), **Service ID** (from the catalog), **Namespace**, **Workload name**, **Container image** (pinned reference), and **Replicas** (1 to 100; default 2). | Links the running application to the right team, isolates it in its own space, and locks the exact software version so launches stay repeatable. | Prepares the core identity and sizing of your hosted application. |
+| 1 | **Workloads → Console → Provision hardened Kubernetes workload** (identity & image) | **Tenant ID** (filled from your sign-in), **Service ID** (from the catalog), **Namespace**, **Workload name**, **Container image** (version tag or digest required; `:latest` is rejected), and **Replicas** (1 to 100; default 2). | Links the running application to the right team, isolates it in its own space, and locks the exact software version so launches stay repeatable. | Prepares the core identity and sizing of your hosted application. |
 | 2 | **Workloads → Console → Provision hardened Kubernetes workload** (rollout & reliability) | **Strategy** (Canary, Rolling Update, or Recreate), **Incident tier** (Tier 0, Tier 1, Tier 2, or Tier 3), **CPU request** / **CPU limit**, **Memory request** / **Memory limit**, **On-call pager** (required for Tier 0 and Tier 1), and **Runbook web address**. | Ensures the platform reserves guaranteed capacity, caps runaway usage, rolls out updates safely, and knows who to alert if a critical service has trouble. | Click **Provision workload** to submit. The platform validates your request and displays the generated deployment configuration along with the workload status badge. |
 | 3 | **Workloads → Console → Inspect workload by ID** → **Fetch** | Pick a provisioned entry from the searchable **Workload** dropdown. | Checks the current lifecycle state (such as Submitted, Provisioning, Active, Observed Ready, Degraded, Rejected, or Decommissioned). | A summary banner displays the status badge, namespace, rollout strategy, and replica count. |
 | 4 | **Workloads → Console → Record timeline event** → **Record** | **Workload**, **Type** (short event label such as Deployed), and **Description**. | Keeps a shared, timestamped trail of launches, checks, and incident actions tied directly to the workload. | The entry appears immediately in the **Incident timeline events** table below (click **Refresh** to load the latest events). |

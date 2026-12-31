@@ -2,7 +2,7 @@
 title: "One-Click Resource Setup"
 summary: "Connect Google Cloud, provision hardened clusters and workload identity bindings, check security posture, and spot orphaned resources."
 order: 11
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # One-Click Resource Setup
@@ -30,7 +30,7 @@ Use the **Console** tab (or the quick **Connect Infra** menu in the top bar for 
 | --- | --- | --- | --- | --- |
 | 1 | **Top bar → Connect Infra** (optional quick check) | Choose the **Google (GCP)**, **AWS**, or **ArgoCD** tab. | Lets you quickly save or check your Google Cloud connection and see whether GitOps synchronization is answering. (Amazon Web Services connection setup is not yet available from this quick menu.) | Shows a green **Connected** badge for Google Cloud once configured, or links straight to **Self-service**. |
 | 2 | **Self-service → Console → Google Cloud Platform connection** → **Save GCP connection** (or **Update GCP connection**) | **GCP Project ID**, **Container API base URL**, **GCP credential** (write-only), **Poll interval (seconds)** (whole number above 0), and **Operation timeout (seconds)** (whole number above 0). | Required before you can provision clusters. Your credential goes directly into Secrets Management and is never displayed again. | The connection card turns green showing the active project, credential reference, polling interval, timeout, and last updated time. |
-| 3 | **Self-service → Console → Provision hardened Google Kubernetes Engine cluster** → **Provision cluster** | **Cluster ID**, **Project ID**, **Location** (defaults to us-central1), **Release channel** (Rapid, Regular, or Stable), **Etcd Key Management Service key**, and toggles for **Private nodes & endpoint** (on by default) and **Backup for Google Kubernetes Engine** (on by default). | Creates a security-hardened cluster with private networking, encrypted secrets storage, and scheduled backups turned on from day one. | The new cluster appears in the **Clusters** table with its status (such as Provisioning, Ready, Degraded, Non-compliant, or Failed) and posture badge. |
+| 3 | **Self-service → Console → Provision hardened Google Kubernetes Engine cluster** → **Provision cluster** *(also reachable from deploy forms via **Create new cluster (Google Cloud)**)* | **Cluster ID**, **Project ID**, **Location** (defaults to us-central1), **Release channel** (Rapid, Regular, or Stable), **Etcd Key Management Service key**, and toggles for **Private nodes & endpoint** (on by default) and **Backup for Google Kubernetes Engine** (on by default). | Creates a security-hardened cluster with private networking, encrypted secrets storage, and scheduled backups turned on from day one. | The new cluster appears in the **Clusters** table with its status (such as Provisioning, Ready, Degraded, Non-compliant, or Failed) and posture badge. Note that deployments currently target the platform's own cluster only—other registered or connected clusters cannot be deployed to yet. |
 | 4 | **Self-service → Console → Provision Workload Identity binding** → **Provision cloud resource** | **Google Service Account email**, **Kubernetes Service Account name**, **Namespace**, **Workload ID**, **Owner**, and **Cost center**. | Connects an app inside a cluster to the right cloud permissions while tagging who owns it and which cost center pays for it—no static key files required. | Generates and displays the cloud resource setup manifest along with its unique resource ID. |
 | 5 | **Self-service → Console → Clusters** table → **Validate posture** | Click **Validate posture** on any cluster row (use **Refresh** to reload). | Checks whether the live cluster still meets required security controls and flags any configuration drift. | A posture banner displays Compliant or Non-compliant, how many checks passed, and the drift count. |
 | 6 | **Self-service → Console → Reconcile cloud resource ledger** → **Reconcile ledger** | **Active workload IDs (comma-separated)**. | Compares every managed cloud resource against currently active workloads so forgotten resources can be spotted and cleaned up. | Three summary cards show **Managed**, **Active**, and **Orphaned** counts—marked **Clean** or **Needs cleanup**. |
@@ -69,11 +69,15 @@ For security, the credential is write-only and stored directly inside Secrets Ma
 **Why does Workload Identity ask for an Owner and Cost center?**
 Tagging ownership and billing up front makes it clear who maintains each cloud permission and which budget covers it—avoiding mystery charges months later.
 
+**Can we deploy apps directly to a newly provisioned or connected Google Cloud cluster?**
+Not yet. The platform marks its own built-in cluster separately from other registered clusters, and the **Cluster** picker on deploy forms only offers the platform's own cluster (preselected automatically). Requests targeting any other cluster ID are rejected until connected-cluster deployment is enabled.
+
 **Can we set up Amazon Web Services from the quick Connect Infra popover?**
 Not yet. The quick popover currently handles Google Cloud setup only; use Connectors under Infrastructure to set up federated Amazon Web Services or Microsoft Azure connections.
 
 ## Common mistakes & troubleshooting
 
+- **Newly registered cluster missing from the deploy Cluster dropdown:** Deploy forms only allow selecting the platform's own cluster right now. Other registered or connected clusters appear in the **Clusters** table for management and posture checks, but cannot be deployed to yet.
 - **Cluster provisioning blocked before saving a connection:** You must save a valid **Google Cloud Platform connection** first. If you see an orange warning banner, fill in all five fields—including positive whole numbers for **Poll interval (seconds)** and **Operation timeout (seconds)**—and click **Save GCP connection**.
 - **Credential field appears empty when revisiting the form:** That is intentional for security. The **GCP credential** is write-only and stored safely in Secrets Management; re-enter it only when updating the connection.
 - **Need to connect Amazon Web Services from Connect Infra:** The quick **Connect Infra** popover currently supports persisting Google Cloud settings only and shows a notice for Amazon Web Services. Use **Connectors** under **Infrastructure** for federated Amazon Web Services and Microsoft Azure connections.

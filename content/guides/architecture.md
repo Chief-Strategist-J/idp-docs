@@ -2,7 +2,7 @@
 title: How the platform fits together
 summary: A plain-English tour of the main building blocks behind the platform and how they cooperate.
 order: 2
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # How the platform fits together
@@ -60,6 +60,7 @@ sequenceDiagram
 | **Update collector** | Watches for approved team updates and prepares them so they are ready for safety checks. |
 | **Encrypted vault** | Locks away passwords, access keys, and other sensitive details so they are never left sitting in plain sight. |
 | **Shared record book** | Stores each team's settings, service details, and history in separate, protected spaces. |
+| **Direct server connector** | Reaches a team's own Linux servers over trust-on-confirm SSH to install Docker and a web server, configure HTTPS/DNS, and deploy or roll back apps without sending Git tokens to the remote host. |
 | **Event messenger** | Passes timely updates between areas so everyone reacts quickly without slowing down the front desk. |
 | **Live dashboards** | Gather health signals, reliability progress, and cost summaries into one readable view. |
 
@@ -73,14 +74,14 @@ sequenceDiagram
 | --- | --- | --- | --- |
 | Entry & sign-in | Sign-in, permissions, and operating rules | A person or team submitting a request | A verified identity with approved scope |
 | Safety gate | Package review, safety rules, vault, and readiness | The proposed update and locked credentials | A clear green light or plain list of fixes |
-| Launch & traffic | Release coordinator, hosting, and traffic routing | An approved update ready for visitors | A running service reachable at the right address |
+| Launch & traffic | Release coordinator, hosting, direct server deployments, and traffic routing | An approved update ready for visitors | A running service reachable at the right address on the platform cluster or your own SSH server |
 | Recovery & watch | Rollback guard, live visibility, reliability, and spend | Ongoing performance and change activity | Alerts, steady uptime, and transparent cost reports |
 
 ## Why separate building blocks matter
 
 Instead of tangling every feature into one giant knot, each capability works inside its own clear boundary:
 
-- **Easier to understand.** You can read about [Ready-made starting kits](/docs/features/service-templates) without needing to memorize how [Automatic rollback](/docs/features/automated-rollback) works.
+- **Easier to understand.** You can read about [Ready-made starting kits](/docs/features/service-templates) or [Direct server deployments](/docs/features/server-deployment) without needing to memorize how [Automatic rollback](/docs/features/automated-rollback) works.
 - **Safer to change.** Updating how spending is tracked does not accidentally disturb how customer traffic is directed.
 - **Explicit handoffs.** Whenever one area needs help from another, it asks through a clearly agreed doorway rather than reaching inside another area's private records.
 

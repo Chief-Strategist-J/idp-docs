@@ -2,7 +2,7 @@
 title: "Keeping Live Systems in Sync"
 summary: "Trigger on-demand syncs, preview drift before changing live apps, and roll out approved revisions across cluster rings safely."
 order: 3
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # Keeping Live Systems in Sync
@@ -28,7 +28,7 @@ flowchart LR
 | Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
 | --- | --- | --- | --- | --- |
 | 1 | **GitOps Reconciliation** → **Trigger GitOps reconciliation** → Fill **Service ID**, **Application name**, **Target revision** | Catalog service ID, application name, and the branch, tag, or commit version to match | Identifies exactly which running application should align with which approved version | Prepares the sync request |
-| 2 | **Trigger GitOps reconciliation** → Optional toggles **Prune orphaned resources** and **Dry run** | Decide whether extra resources removed from your plan should be deleted, and whether to preview first | **Dry run** lets you test safely without changing live systems; **Prune** keeps old leftovers from lingering | Applies your chosen safety guardrails when you trigger the sync |
+| 2 | **Trigger GitOps reconciliation** → Optional toggles **Prune orphaned resources** and **Dry run** | Decide whether extra resources removed from your plan should be deleted, and whether to preview first (**Dry run** starts **on** by default) | **Dry run** starts switched on so changing the live cluster is always an explicit choice; **Prune** keeps old leftovers from lingering | Applies your chosen safety guardrails when you trigger the sync |
 | 3 | **Trigger GitOps reconciliation** → Click **Trigger sync** | Signed-in session and completed fields | Starts a reconciliation task right away | Displays a confirmation message and refreshes the **Reconciliations** table |
 | 4 | **Fleet ring rollout** → Fill **Application name**, **Target revision**, **Cluster**, **Ring**, **Namespace**, **Project** → Click **Run fleet rollout** | Target application, revision, destination cluster, ring (**CANARY**, **STAGING**, **PROD_WAVE_1**, or **PROD_WAVE_2**), hosting area, and project name | Promotes an approved version across rings in controlled waves and halts early if a wave fails | Displays a summary alert showing how many targets were checked and whether the rollout halted |
 | 5 | **Reconciliations** table → Review **Sync phase** and **Health** (use **Refresh** or **Load more**) | None | Shows at a glance whether each app is Pending, Syncing, Synced, Failed, Drift detected, or Rolling back—and its health status | Keeps your team aware of any out-of-sync or degraded apps |
@@ -38,8 +38,8 @@ flowchart LR
 
 1. **Review the table first:** Open **GitOps Reconciliation** and check the **Reconciliations** table for any row showing **DRIFT_DETECTED**, **FAILED**, or a **DEGRADED** health badge.
 2. **Inspect drift:** Click **Drift diff** on that row. Read the banner at the bottom to see how many differences were found, how many are intentionally ignored, and whether auto-sync is eligible.
-3. **Preview before applying:** To test a fix safely, enter **Service ID**, **Application name**, and **Target revision** under **Trigger GitOps reconciliation**, switch **Dry run** on, and click **Trigger sync**.
-4. **Apply the sync:** When ready to update the live app, turn **Dry run** off (only turn **Prune orphaned resources** on if you are sure removed items should be deleted) and click **Trigger sync**.
+3. **Preview before applying:** To test a fix safely, enter **Service ID**, **Application name**, and **Target revision** under **Trigger GitOps reconciliation** (leaving **Dry run** switched on—its default state) and click **Trigger sync**.
+4. **Apply the sync:** When ready to update the live app, turn **Dry run** off explicitly (only turn **Prune orphaned resources** on if you are sure removed items should be deleted) and click **Trigger sync**.
 5. **Promote across rings:** When rolling out a verified revision across multiple environments, use **Fleet ring rollout**, starting with **CANARY** before moving to **STAGING**, **PROD_WAVE_1**, and **PROD_WAVE_2**.
 
 ## Real-world example
@@ -63,7 +63,7 @@ flowchart TD
 ## Frequently asked questions
 
 **Is it safe to click Trigger sync just to see what would change?**
-Yes, as long as Dry run is switched on. Dry run checks and previews what differs without modifying any running application.
+Yes. **Dry run** starts switched **on** by default, so clicking **Trigger sync** previews what differs without modifying any running application until you explicitly turn **Dry run** off.
 
 **When should we turn on Prune orphaned resources?**
 Only when you are certain that extra items removed from your approved setup are no longer needed. Leaving pruning off by default protects your team from accidentally deleting live resources.

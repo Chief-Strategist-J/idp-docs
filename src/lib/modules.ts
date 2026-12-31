@@ -119,6 +119,14 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     summary: "Starts, updates, and keeps customer-facing applications neatly isolated per team.",
   },
   {
+    id: "server-deployment",
+    name: "Direct server deployments",
+    domain: "hosting",
+    status: "active",
+    stage: "Step 3",
+    summary: "Connects your own SSH servers, sets up Docker and a web server, handles HTTPS and DNS, and deploys or rolls back apps.",
+  },
+  {
     id: "infrastructure-as-code",
     name: "Repeatable setup plans",
     domain: "hosting",

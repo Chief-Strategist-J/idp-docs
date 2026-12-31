@@ -2,7 +2,7 @@
 title: Safety, access, and trust
 summary: How the platform protects customer data, manages approvals, safeguards sensitive details, and keeps an honest record.
 order: 5
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # Safety, access, and trust
@@ -56,7 +56,9 @@ sequenceDiagram
 ## 2. Sensitive details stay locked away
 
 - The [Encrypted vault](/docs/features/secrets-management) stores passwords, access keys, and private certificates inside a locked home with temporary access when needed.
-- Other parts of the platform — including [Connecting team work](/docs/features/source-control-integration) and [Self-service requests](/docs/features/self-service-provisioning) — only point to a sealed reference label instead of copying private details into their own records.
+- Other parts of the platform — including [Connecting team work](/docs/features/source-control-integration), [Direct server deployments](/docs/features/server-deployment), and [Self-service requests](/docs/features/self-service-provisioning) — only point to a sealed reference label instead of copying private details into their own records.
+- When connecting your own Linux server under **Server deployments**, the platform captures the server's public host key before sending any credential, requires you to confirm its SHA-256 fingerprint first, pins that key on every future SSH login, and never uploads Git credentials to the remote machine (only the commit archive is sent). Loopback, unspecified, multicast, and link-local addresses are blocked by default (`allow_loopback_hosts: false`).
+- For DNS records managed by [Direct server deployments](/docs/features/server-deployment), the platform records ownership before calling the provider and refuses to overwrite or delete records it did not create.
 
 ![Automated safety checkpoints before release](/images/flow-approval-safety.png)
 
