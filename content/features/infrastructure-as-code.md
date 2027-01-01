@@ -2,7 +2,7 @@
 title: "Shared Cloud Blueprints"
 summary: "Connect cloud accounts, register blueprint repositories, preview cost and policy impact, approve changes, and resolve drift."
 order: 9
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 # Shared Cloud Blueprints
@@ -29,7 +29,7 @@ Most daily work happens on the **Console** tab of **Infrastructure as code**, wi
 
 | Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
 | --- | --- | --- | --- | --- |
-| 1 | **Infrastructure → Connectors → Add a connection** (and **Waiting for approval** for admins) | Choose **Provider** (Amazon Web Services, Google Cloud, Microsoft Azure, or HTTP service), **Name** (3 to 64 characters), provider account details, and **Default region** / **Allowed regions (comma separated)** (for cloud providers). For an HTTP service, provide its encrypted address, health check path, bearer token, and optional key address. | Links the cloud account securely using trusted identity federation (no long-lived cloud passwords) or stores HTTP tokens safely in Secrets Management. | Cloud connections wait for a different administrator to click **Approve** under **Waiting for approval**. Once approved, click **Test connection** to verify identity. Administrators also manage **Allowed hosts for HTTP tokens** on this screen. |
+| 1 | **Infrastructure → Connectors** (vertical rail: **Amazon Web Services**, **Google Cloud**, **Microsoft Azure**, **HTTP service**, **SSH servers**, **Monitoring sources**, **Git providers**, **Docker hosts**) | Select a provider/category in the left rail. For cloud accounts, enter account/project details and **Default region** / **Allowed regions (comma separated)**. For an HTTP service, provide its encrypted address, health check path, bearer token, and optional key address. Use **SSH servers**, **Monitoring sources**, **Git providers**, and **Docker hosts** to connect non-cloud integrations in the same hub. | Centralizes every external connection in one place using trusted identity federation or vaulted write-only secrets (no duplicate connection forms across pages). | Cloud connections wait for a different administrator to click **Approve** under **Approvals and allowed hosts**. Once approved, click **Test connection** to verify identity. Administrators also manage **Allowed hosts for HTTP tokens** on this screen. |
 | 2 | **Infrastructure as code → Console → Source control & IaC repository** → **Verify connections** & **Register IaC repository** | An active **GitHub / GitLab connection**, **Owner or group**, **Repository name**, and **Branch policy** (pull-request only or direct allowed). | Confirms the platform can propose blueprint changes to an approved infrastructure repository with pull-request protection. | The repository appears in the table showing its provider, default branch, branch policy, purpose, and active status. |
 | 3 | **Infrastructure as code → Console → Tenant Infrastructure as Code cost posture** | Read-only banner at the top of the screen. | Shows **Estimated monthly**, **Budget**, **Headroom**, and a **Budget warning** badge before you request new cloud spending. | Helps you decide whether to resize a request or adjust your monthly budget first. |
 | 4 | **Infrastructure as code → Console → Plan & request infrastructure run** → **Preview plan** | **Cloud** (Google Cloud or Amazon Web Services), **Environment**, approved catalog **Module**, **Version**, **Size class**, and **Region**. | Estimates how many resources will be added, changed, or destroyed, calculates the monthly cost change, and checks company policy rules without making changes. | A preview banner appears with Add, Change, and Destroy counts, the change class, and whether policy checks passed. |
@@ -67,22 +67,22 @@ flowchart TD
 No. Preview plan only estimates what would be added, changed, or removed, projects the monthly cost difference, and runs policy checks without touching live resources.
 
 **Why can I not approve a new cloud connection that I just created?**
-A second platform administrator must approve every cloud connection under Waiting for approval so no single person can quietly link an unreviewed cloud account.
+A second platform administrator must approve every cloud connection under **Approvals and allowed hosts → Waiting for approval** so no single person can quietly link an unreviewed cloud account.
 
 **What is the difference between Codify and Revert on a drift alert?**
 Codify accepts the outside change and brings your saved blueprint up to date, while Revert undoes the outside change to match the previously approved blueprint.
 
 ## Common mistakes & troubleshooting
 
-- **Cannot register an IaC repository:** Only **GitHub** and **GitLab** connections that are active and permitted to write branches appear as usable. If you see a warning that no active connection was found, connect GitHub or GitLab first in Source control integration, then click **Verify connections**.
-- **Cannot approve your own cloud connection on Connectors:** For safety, the person who creates a cloud connection cannot approve it. Ask another platform administrator to review the account details under **Waiting for approval** and click **Approve**.
+- **Cannot register an IaC repository:** Only **GitHub** and **GitLab** connections that are active and permitted to write branches appear as usable. If you see a warning that no active connection was found, connect GitHub or GitLab first in **Infrastructure → Connectors → Git providers** (also linked from **Source control**), then click **Verify connections**.
+- **Cannot approve your own cloud connection on Connectors:** For safety, the person who creates a cloud connection cannot approve it. Ask another platform administrator to review the account details under **Approvals and allowed hosts → Waiting for approval** and click **Approve**.
 - **HTTP token rejected or plan expired:** An HTTP service token is only sent to addresses listed under **Allowed hosts for HTTP tokens** (added by a platform administrator without the web prefix or path). Likewise, if a blueprint preview plan sits longer than the expiration window (4 hours by default), run **Preview plan** again before applying.
 
 ## Real Platform Portal screen
 
 ![Real Platform Portal screen for Shared Cloud Blueprints](/screenshots/portal-infrastructure-as-code.png)
 
-> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records. Captured on 2026-12-28, before the 2027-01-01 **Infrastructure → Connectors** vertical-rail layout and **Approvals and allowed hosts** disclosure.
 
 ## Current status
 

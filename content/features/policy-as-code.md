@@ -2,7 +2,7 @@
 title: "Automated company rules"
 summary: "Create safety rules, promote them safely from draft to blocking, run audit scans, handle violations and temporary exceptions, and test proposed changes."
 order: 19
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # Automated company rules
@@ -31,7 +31,7 @@ flowchart LR
 | 3 | **Console** tab → **Active policies** → **Run audit scan** or **Reconcile exceptions** | Signed-in session (plus the workload details entered under **Admission evaluation** for the scan) | Checks existing workloads against all active policies and cleans up expired temporary exceptions | Displays an **Audit scan report** showing workloads scanned, policies evaluated, duration, and findings—or confirms expired exceptions were reconciled |
 | 4 | **Console** tab → **Active policies** → **Violations / Exception** → **Resolve** | Policy row and active violation row | Closes a violation once the workload has been fixed to follow the rule | Opens the violations panel; clicking **Resolve** marks that violation as resolved |
 | 5 | **Console** tab → **Violations & Exceptions** panel → **Grant exception** | **Workload ID**, **Namespace**, **Approver ID**, and **Justification (at least 10 characters)** | Allows a documented, temporary 7-day waiver for a specific workload without weakening the rule for everyone else | Saves the active exception and records who approved it |
-| 6 | **Console** tab → **Admission evaluation** → **Evaluate admission** | **Namespace**, **Workload ID**, **Caller role**, and **Resource manifest JSON** (the proposed workload settings) | Lets you test whether a planned change would pass or fail active policies before submitting a real release | Shows **Admission Allowed** or **Admission Denied** with counts of evaluated rules, violations, warnings, and any denial reason |
+| 6 | **Console** tab → **Admission evaluation** → **Evaluate admission** | **Namespace**, **Workload ID**, **Caller role**, and **Resource manifest JSON** (validated inline as JSON before submitting) | Lets you test whether a planned change would pass or fail the platform's stored active policies and exceptions before submitting a real release | Shows **Admission Allowed** or **Admission Denied** with counts of evaluated rules, violations, warnings, and any denial reason |
 | 7 | **Settings** tab → **Enforcement** and **Evidence** | **Enforcement mode** and **Compliance evidence retention** | Documents whether violations should warn or block and how long signed compliance evidence should be kept | Saved in this browser as reference preferences |
 | 8 | **History** tab | Signed-in session | Displays the live list of **Policies** fetched from the platform | Confirms currently registered policy records |
 

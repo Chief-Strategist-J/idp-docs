@@ -2,12 +2,12 @@
 title: "Internal Traffic Network"
 summary: "Check how services talk to each other behind the scenes, enroll team namespaces safely, and inspect live health, traffic, and traces."
 order: 6
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 # Internal Traffic Network
 
-The **Service mesh** screen (paired with the dedicated **Mesh observability** view) lets you manage how applications communicate with each other inside a cluster. You can verify the health of the internal network, enroll or remove team namespaces with built-in safety checks, inspect every service's callers and dependencies, trace individual requests, and configure shared platform limits.
+The **Service mesh** screen (paired with the **Observability → Mesh** tab) lets you manage how applications communicate with each other inside a cluster. You can verify the health of the internal network, enroll or remove team namespaces with built-in safety checks, inspect every service's callers and dependencies, trace individual requests, and configure shared platform limits. Legacy `#mesh-observability` links redirect to **Observability**.
 
 ## How the flow works
 
@@ -24,14 +24,14 @@ flowchart LR
 
 | Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
 | --- | --- | --- | --- | --- |
-| 1 | **Service mesh** → **Settings** tab (Platform Admin, first-time setup) | **Request timeout (seconds)**, **Maximum items per list**, **Default telemetry window (seconds)**, **Maximum telemetry window (seconds)**, and **Time window choices (minutes, comma separated)** | The platform assumes no hidden limits—all other tabs stay unavailable until these settings are saved | Clicking **Save settings** unlocks the rest of the **Service mesh** and **Mesh observability** screens |
+| 1 | **Service mesh** → **Settings** tab (Platform Admin, first-time setup) | **Request timeout (seconds)**, **Maximum items per list**, **Default telemetry window (seconds)**, **Maximum telemetry window (seconds)**, and **Time window choices (minutes, comma separated)** | The platform assumes no hidden limits—all other tabs stay unavailable until these settings are saved | Clicking **Save settings** unlocks the rest of the **Service mesh** and **Observability → Mesh** screens |
 | 2 | **Service mesh** → Top bar → **Cluster ID**, **Time window (minutes)** → **Load cluster** | The cluster identifier you want to inspect and a telemetry window from the saved choices | Scopes every tab below to the selected cluster and time range | Loads live status, lists, and metrics for that cluster |
 | 3 | **Cluster** tab → Sub-tabs **Overview**, **Status**, **Version**, **Capabilities**, **Control plane**, **Workloads**, **Topology** | None | Gives a full health check of the internal network software, running workloads, and service-to-service map | Displays live properties and tables for the selected sub-tab |
 | 4 | **Namespaces** tab → **Enroll** on an unprotected row | Choose which team namespace should join the network | Lets you opt a service space in safely without touching protected system namespaces | Runs an automatic validation check and opens a confirmation popup listing any findings |
 | 5 | **Namespaces** tab → Confirm checkbox → **Enroll namespace** | Read the validation findings and confirm that workloads in that namespace must be restarted | Ensures nobody accidentally enrolls a space without knowing a restart is required to attach the network proxy | Marks the namespace as enrolled and updates **Pods with sidecar** and **Restart needed** counts |
 | 6 | **Namespaces** tab → **Unenroll** | Choose an enrolled, unprotected namespace | Cleanly removes a team space from the internal network when no longer needed | Updates the table right away |
 | 7 | **Services** tab → Pick **Service** → Browse sub-tabs | Search and pick a service (shown as namespace / name) | Shows **Details**, **Health**, **Versions**, **Endpoints**, **Routes**, **Traffic**, **Callers**, **Dependencies**, **Metrics**, **Version metrics**, **Request metrics**, **Traces**, and **Logs** | Updates live using the chosen **Time window (minutes)** |
-| 8 | **Observability** tab (or **Mesh observability** page) → Browse sub-tabs & **Trace ID** lookup | Optional **Trace ID** to inspect one specific request | Views **Summary**, **Topology**, **Traffic**, **Latency**, **Errors**, **Throughput**, **Connections**, and **Traces** across the cluster | Clicking **Open trace** loads the full step-by-step path of that request |
+| 8 | **Service mesh → Observability** tab (or **Observability → Mesh**) → Browse sub-tabs & **Trace ID** lookup | Optional **Trace ID** to inspect one specific request | Views **Summary**, **Topology**, **Traffic**, **Latency**, **Errors**, **Throughput**, **Connections**, and **Traces** across the cluster | Clicking **Open trace** loads the full step-by-step path of that request |
 
 ### Enrolling a namespace in 4 quick steps
 
@@ -70,7 +70,7 @@ Critical system spaces are marked Protected so nobody can accidentally alter cor
 Enrolling turns on the internal network proxy for newly started copies, while existing running copies keep going until they are restarted to pick up the proxy.
 
 **Can we trace one specific slow customer request without sifting through every service?**
-Yes. Open the Observability tab or Mesh observability page, paste the Trace ID, and click Open trace to view that single request's path step by step.
+Yes. Open **Service mesh → Observability** or **Observability → Mesh**, paste the Trace ID, and click Open trace to view that single request's path step by step.
 
 ## Common mistakes & troubleshooting
 
@@ -82,7 +82,7 @@ Yes. Open the Observability tab or Mesh observability page, paste the Trace ID, 
 
 ![Real Platform Portal screen for Internal Traffic Network](/screenshots/portal-mesh.png)
 
-> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records.
+> Preview shown in signed-out mode so no private data is exposed. Sign in inside the portal to view live records. Captured on 2026-12-28, before the 2027-01-01 consolidation of standalone Mesh observability into **Observability → Mesh** and the **Service mesh / Routing / Domains** networking switcher.
 
 ## Current status
 

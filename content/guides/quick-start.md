@@ -2,7 +2,7 @@
 title: Getting started guide
 summary: A step-by-step walkthrough for new team members to explore the portal and request their first release.
 order: 4
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 # Getting started guide
@@ -53,17 +53,21 @@ Click **Connect GitHub** in the top bar from any page to open the quick connecti
 
 ## Step 2 — Confirm your connection and choose a project
 
-Open **Source control** in the left menu to confirm your connection is green in the **Connections Health** card, then pick your **Connection / Org**, **Repository**, and **Branch** at the top—or paste a project link under **Connect source control provider** and click **Detect** to pre-fill the form.
+Open **Source control** in the left menu (a six-tab vertical rail: **Overview & Connections**, **Repositories & Branches**, **Commits & Diff Inspector**, **CI/CD Actions Explorer**, **Local Git Console**, and **Webhooks & DLQ**). On **Overview & Connections**, confirm your connection is green in the **Connections Health** card—or click **Manage Git connections in Connectors** to open **Infrastructure → Connectors → Git providers** (which unifies **Cloud & HTTP**, **SSH servers**, **Monitoring sources**, **Git providers**, and **Docker hosts**). Then pick your **Connection / Org**, **Repository**, and **Branch** at the top.
 
 ![Source control Overview and Connections screen showing health cards and connection form](/screenshots/step-scm-1-overview.png)
 
+> Screenshot captured before the move to the vertical rail and **Infrastructure → Connectors → Git providers**.
+
 ## Step 3 — Fill out Source, Build, and Target to launch
 
-Open **Deployments** in the left menu on the **Deploy** tab, pick your **Repository**, **Branch**, and version under **1. Source & Service**, confirm **Build mode** under **2. Build & Artifact**, and choose your **Service**, **Environment** (pick a practice workspace for your first try), **Port**, and optional **Strategy plan** under **3. Target & Rollout**.
+Open **Deployments** in the left menu on the **Deploy** tab, pick your **Repository**, **Branch**, and version under **1. Source & Service**, confirm **Build mode** under **2. Build & Artifact**, and choose your **Service**, **Environment** (pick a practice workspace for your first try), **Cluster** (preselected to the platform's own cluster), **Port**, and optional **Strategy plan** under **3. Target & Rollout**.
+
+> **Portal layout update:** Add and edit forms—as well as deployment run details—now open as full pages with a back arrow instead of pop-up dialogs, and invalid input is marked inline and blocked before submit.
 
 ![Deployments screen Deploy tab showing Source and Service, Build and Artifact, and Target and Rollout sections](/screenshots/step-deploy-1-form.png)
 
-Filling these three short cards tells the platform exactly what to build, where to run it safely, and how carefully to roll it out without touching customer traffic.
+Filling these three short cards tells the platform exactly what to build, where to run it safely, and how carefully to roll it out without touching customer traffic. **Delivery → Deployments** uses a single vertical rail (**Quick deploy**, **Manual deploy**, **Live & images**, and **SSH servers**). To deploy to your own Linux server instead of a cluster, connect it under **Infrastructure → Connectors → SSH servers**, then pick **SSH servers** inside **Deployments** ([Direct server deployments](/docs/features/server-deployment)).
 
 ## Step 4 — Watch progress and approvals on Build & Run Process
 
@@ -73,7 +77,7 @@ Switch to the **Build & Run Process** tab inside **Deployments** to follow every
 
 ## Step 5 — Verify your running app under Clusters & Docker
 
-Open **Clusters & Docker** at the top of the left menu, select **Kubernetes Cluster** or **Docker Hosts**, filter by **Namespace**, and check the **Applications** tab to confirm your app is running and healthy—or click **Create / Register Cluster** if your team has not set up a destination yet.
+Open **Clusters & Docker** at the top of the left menu, select **Kubernetes Cluster** or **Docker Hosts**, filter by **Namespace**, and check the **Applications** tab to confirm your app is running and healthy (use the **Capacity** tab to inspect cluster capacity)—or click **Create / Register Cluster** if your team has not set up a destination yet.
 
 ![Clusters and Docker screen Applications tab showing namespace selector and cluster actions](/screenshots/step-cluster-1-apps.png)
 
@@ -95,8 +99,15 @@ The notice stating the cluster could not be read only appears because no live ba
 | --- | --- |
 | [Service directory](/docs/features/service-catalog) | See every active product service, its current status, and who owns it |
 | [Ready-made starting kits](/docs/features/service-templates) | Pick an approved starting pattern instead of starting from a blank page |
-| [Monitoring and visibility](/docs/features/centralized-observability) | Check whether services feel fast, healthy, and steady for customers |
+| [Monitoring and visibility](/docs/features/centralized-observability) | Use the **Observability** vertical rail (**Logs**, **Compare**, **Explore**, **Signals**, **Monitoring**, **Health & Diagnostics** / **Platform probes**, **Dashboards & Alerts**, **Servers & Agents**, **Mesh**) |
+| [Direct server deployments](/docs/features/server-deployment) | Connect Ubuntu/Debian hosts under **Connectors → SSH servers**, deploy under **Deployments → SSH servers**, and inspect **Server logs**, **Application detail**, and **Top errors** under **Observability → Servers & Agents** |
+| **Access, identity & audit** | Manage **Members**, **Org directory**, and **Offboarding** in **Identity integration**; **Access requests**, **Guest extensions**, and the role matrix in **Role-based access control**; and **Audit timeline** in **Platform audit trail** |
+| **Governance & incidents** | Review **Decision records** inside **Deployments**, **On-call handoff** inside **Incident management**, and **Priority voting** inside **Self-service provisioning** |
 | [Spending visibility](/docs/features/cost-allocation) | Understand what each team or product area costs to keep running |
+
+## Fresh local setup note
+
+If you are setting up a brand-new local database, run `bash scripts/run/dev.sh seed` with values in `.env.seed.local` (keys are listed in `.env.example`). If a deployed app stops after a machine restart, open **Deployments** → run history and click **Start / restart**—platform-built images are rebuilt from their stored commit and `Dockerfile`.
 
 ## Where to go next
 

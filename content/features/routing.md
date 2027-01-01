@@ -2,12 +2,12 @@
 title: "Traffic Switch & Web Paths"
 summary: "Create and validate gateways, web routes, destination rules, and traffic policies, then approve, apply, or roll back every network change."
 order: 7
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # Traffic Switch & Web Paths
 
-The **Routing** screen controls how outside visitors and internal applications reach your services. Instead of applying risky live edits instantly, creating, editing, or deleting any gateway, route, or destination rule prepares a **planned change**. An authorized reviewer then reviews the differences, approves it, applies it, and can roll it back from **Network changes** if needed.
+The **Routing** screen controls how outside visitors and internal applications reach your services. Instead of applying risky live edits instantly, creating, editing, or deleting any gateway, route, or destination rule prepares a **planned change** in a full-page form. An authorized reviewer then reviews the differences, approves it, applies it, and can roll it back from **Network changes** if needed. (When a deployment publishes a service's own gateway and route, the platform applies the change automatically if no approval is required **and** the requester holds the apply permission; otherwise it waits in **Network changes**.)
 
 ## How the flow works
 
@@ -34,8 +34,8 @@ flowchart LR
 | 5 | **Virtual services** tab → **Create** (or **Add route**, **Edit**, **Delete**, **Move up**, **Validate**, **History**) | **Environment**, **Namespace**, **Name**, **Hosts**, optional **Gateway IDs**, and **Routes** (**Matches** on path, host, method, or header; **Destinations** whose weights sum to 100) | Connects web addresses and paths to the right destination service and controls route priority | Queues the planned change under **Network changes** |
 | 6 | **Destination rules** tab → **Create** (or **Set subsets**, **Set traffic policy**, **Subsets**, **Validate**) | **Environment**, **Namespace**, **Name**, **Service host**, **Subsets** (name and key=value labels), and optional **Traffic policy** (load balancing, max connections, outlier detection) | Groups app versions (such as stable vs. canary) and sets connection limits | Queues the planned change under **Network changes** |
 | 7 | **Service entries** tab → **Create** (or **Endpoints**, **Validate**) | **Environment**, **Namespace**, **Name**, **Hosts**, **Location** (**MESH_EXTERNAL** or **MESH_INTERNAL**), **Resolution**, **Ports**, and **Endpoints** | Registers outside or internal destinations your services are allowed to reach | Queues the planned change under **Network changes** |
-| 8 | **Traffic policy** tab → **Application ID** & **Environment** → **Load policy** | An application identifier and environment name | Sets or replaces per-app timeout, retries, load balancing, and circuit breaker limits, or opens **History** | Use **Create policy** / **Replace policy**, or quick buttons **Set timeout**, **Set retries**, **Set load balancing**, **Set circuit breaker** |
-| 9 | **Network changes** tab → Filter by **State** → **Details**, **Diff**, **Status**, **Approve**, **Apply**, **Roll back** | Review the **Diff** before deciding; use **Refresh** to update states | Enforces review and approval before any routing change touches live traffic | Moves through **AWAITING_APPROVAL** → **APPROVED** → **COMMITTING** → **AWAITING_SYNC** → **VERIFYING** → **SUCCEEDED** (or **FAILED** / **ROLLED_BACK**) |
+| 8 | **Traffic policy** tab → **Application ID** & **Environment** → **Load policy** | A required application identifier and environment name (validated when submitted) | Sets or replaces per-app timeout, retries, load balancing, and circuit breaker limits, or opens **History** | Use **Create policy** / **Replace policy**, or quick buttons **Set timeout**, **Set retries**, **Set load balancing**, **Set circuit breaker** |
+| 9 | **Network changes** tab → Filter by **State** → **Details**, **Diff**, **Status**, **Approve**, **Apply**, **Roll back** | Review the **Diff** before deciding; use **Refresh** to update states | Enforces review and approval before any routing change touches live traffic; during verification, temporary errors reading health checks are retried until the verification timeout expires | Moves through **AWAITING_APPROVAL** → **APPROVED** → **COMMITTING** → **AWAITING_SYNC** → **VERIFYING** → **SUCCEEDED** (or **FAILED** / **ROLLED_BACK**) |
 
 ### Making a safe routing change end to end
 
@@ -68,7 +68,7 @@ flowchart TD
 ## Frequently asked questions
 
 **Why does live customer traffic not switch the instant I click Submit?**
-Every routing edit creates a planned change first so a second pair of eyes can inspect the Diff, click Approve, and then Apply it safely—preventing accidental typos from taking down a live web path.
+Manual routing edits create a planned change first so a second pair of eyes can inspect the Diff, click Approve, and then Apply it safely—preventing accidental typos from taking down a live web path. For a service's own address created during a deployment, the platform applies the change right away only when no approval is required and the deployment requester also holds the apply permission; otherwise it stays queued in **Network changes**.
 
 **Why must destination weights on a Virtual service add up to 100?**
 Weights represent the exact percentage split of visitor traffic across destinations. Requiring them to total 100 ensures there is never ambiguity about where requests go.
@@ -80,7 +80,8 @@ The platform blocks conflicting manual edits until that rollout finishes or is s
 
 - **Changes cannot be planned yet:** Both **Platform settings** (including at least one allowed Git host) and cluster **Delivery settings** must be saved by a Platform Admin before planning works. If you see an alert asking for a cluster ID, fill in **Cluster ID** at the top and click **Load cluster**.
 - **Destination weights rejected on Virtual services:** When adding route **Destinations**, make sure the weights add up to exactly 100.
-- **Change does not take effect immediately after clicking Submit:** Submitting a routing form creates a *planned* change for safety—it will not alter live visitor traffic until someone opens **Network changes**, clicks **Approve**, and then clicks **Apply**.
+- **Change does not take effect immediately after clicking Submit:** Submitting a manual routing form creates a *planned* change for safety—it will not alter live visitor traffic until someone opens **Network changes**, clicks **Approve**, and then clicks **Apply**. During a deployment, if the requester lacks the apply permission (or approval is required), the service's own route change waits there too. If a stored app gateway's previous change never reached Git, redeploying queues it again automatically.
+- **Verification temporarily cannot read health readings:** While a change is in **VERIFYING**, a missing or errored health reading is treated as *unknown* rather than immediately unhealthy. The platform keeps retrying until the cluster's verification timeout window expires before marking the change **FAILED**.
 - **Active rollout conflict:** If a gradual rollout is currently controlling a route or host, manual edits are blocked until the rollout finishes or is stopped.
 
 ## Real Platform Portal screen

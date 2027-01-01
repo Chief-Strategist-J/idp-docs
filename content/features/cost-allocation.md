@@ -2,7 +2,7 @@
 title: "Spending and cost tracking"
 summary: "Review published billing statement lines, run operator cost allocations, verify results with deterministic replay, and publish tenant statements."
 order: 27
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # Spending and cost tracking
@@ -26,7 +26,7 @@ flowchart LR
 | Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
 | --- | --- | --- | --- | --- |
 | 1 | **Console** tab → **Published statement lines** → **Refresh** | Signed-in session | Lets every tenant review finalized cloud and platform charges assigned to their services and cost centers | Shows each line's **Kind**, **Service**, **Cost center**, **Invoice month**, **Cost type**, **Net minor** (amount in minor currency units such as cents), and **Currency** |
-| 2 | **Console** tab → **Create allocation run (operator)** → **Run allocation** | Optional **Run ID**, **Invoice month** (such as *2026-12*), **Source** (*EXPORT* or *ESTIMATE*), **Platform cost center**, **Rule version**, **Idle spread** (*BY_REQUEST_SHARE* or *PLATFORM*), **Invoice net minor** (total in minor currency units such as cents), **Currency** (three-letter code such as *USD*), and **Billing lines JSON** (a structured list of usage and credit records) | Splits cloud invoices accurately across services and assigns any unallocated shared or idle capacity | Finishes the run, fills **Run ID** above automatically, and displays state, allocated vs. invoice total, difference, violation count, and verification hash |
+| 2 | **Console** tab → **Create allocation run (operator)** → **Run allocation** | Optional **Run ID**, **Invoice month** (such as *2026-12*), **Source** (*EXPORT* or *ESTIMATE*), **Platform cost center**, **Rule version**, **Idle spread** (*BY_REQUEST_SHARE* or *PLATFORM*), **Invoice net minor** (whole number in minor currency units such as cents), **Currency** (three-letter uppercase code such as *USD*), and **Billing lines JSON** (required structured list of usage and credit records, validated inline as a JSON array) | Splits cloud invoices accurately across services and assigns any unallocated shared or idle capacity | Finishes the run, fills **Run ID** above automatically, and displays state, allocated vs. invoice total, difference, violation count, and verification hash |
 | 3 | **Console** tab → **Inspect, replay, or publish a run (operator)** → **Fetch run** | **Run ID** | Pulls up the summary and input details of any prior allocation run | Shows the run's state, allocated totals, input source, and line count |
 | 4 | **Console** tab → **Inspect, replay, or publish a run (operator)** → **Replay** | **Run ID** | Independently re-runs the calculation to prove the numbers are reproducible and have not drifted | Shows a green **Deterministic replay verified** banner if the result matches, or a red **Replay mismatch** alert |
 | 5 | **Console** tab → **Inspect, replay, or publish a run (operator)** → **Publish** | **Run ID** | Turns a checked run into an official, unchangeable tenant billing statement | Asks for confirmation; after confirming, publishes the statement and refreshes **Published statement lines** |

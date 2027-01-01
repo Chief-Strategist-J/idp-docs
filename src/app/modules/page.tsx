@@ -4,7 +4,7 @@ import { ModuleDirectory } from "@/components/module-directory";
 
 export const metadata = {
   title: "Capabilities",
-  description: "Plain-language guide to all 27 platform capabilities with visual flow diagrams.",
+  description: "Plain-language guide to all 28 platform capabilities with visual flow diagrams.",
 };
 
 export default function ModulesPage() {

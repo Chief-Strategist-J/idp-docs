@@ -2,7 +2,7 @@
 title: "Safety checks for software packages"
 summary: "Check scanner readiness, assess whether a container package is safe to launch, track running versions, quarantine risky builds, and record approved waivers."
 order: 18
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 
 # Safety checks for software packages
@@ -25,9 +25,9 @@ flowchart TD
 
 | Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
 | --- | --- | --- | --- | --- |
-| 1 | **Console** tab → **Scanner backends** → **Refresh** or **Trigger stale rescan** | Signed-in session | Shows whether the *Default*, *Self-hosted*, and *Cloud GCP* scanners are ready and lets you re-check packages that have gone stale | Displays active scanner readiness badges and reports how many stale packages were rescanned |
-| 2 | **Console** tab → **Assess image admission** → **Assess image** | **Image repository**, **Image digest**, **Namespace**, **Exposure** (*INTERNAL_ONLY*, *INTERNET_FACING*, or *PRIVILEGED*), and **Scanner mode** (*Default*, *Self-hosted*, or *Cloud GCP*) | Tests whether a software package meets safety standards before it rolls out | Shows a verdict banner listing whether it is admitted, critical and high vulnerability counts, exposed secrets count, software bill of materials status, and any block reason |
-| 3 | **Console** tab → **Runtime digest inventory** → **Filter by digest** → **Search digest** | Optional package digest to narrow the table | Helps security teams quickly find every workload currently running a specific package version | Filters the table down to matching workloads, namespaces, clusters, container slots, and last scanned times |
+| 1 | **Console** tab → **Scanner backends** → **Refresh** or **Trigger stale rescan** | Signed-in session | Shows whether the *Default*, *Self-hosted*, and *Cloud GCP* scanners are ready and lets you re-check packages that have gone stale using each entry's stored image repository | Displays active scanner readiness badges and reports how many stale packages were rescanned (entries with no stored repository are skipped) |
+| 2 | **Console** tab → **Assess image admission** → **Assess image** | **Image repository**, **Image digest**, **Namespace**, **Exposure** (*INTERNAL_ONLY*, *INTERNET_FACING*, or *PRIVILEGED*), and **Scanner mode** (*Default*, *Self-hosted*, or *Cloud GCP*) | Tests whether a software package meets safety standards before it rolls out | Shows a verdict banner listing whether it is admitted, critical and high vulnerability counts, exposed secrets count, software bill of materials status, and any block reason (if the scanner is unavailable, it fails closed stating the image was *NOT scanned*) |
+| 3 | **Console** tab → **Runtime digest inventory** → **Filter by digest** → **Search digest** | Optional package digest to narrow the table | Helps security teams quickly find every workload currently running a specific package version | Filters the table down to matching workloads, namespaces, clusters, container slots, and last scanned times (items not yet scanned display **Not scanned yet**) |
 | 4 | **Console** tab → **Runtime digest inventory** → **Quarantine** | The risky entry row | Stops future deployments from launching a known-bad package version | Asks for confirmation; after confirming, quarantines the digest and reports how many workloads are affected |
 | 5 | **Console** tab → **Record runtime inventory entry** → **Record entry** | **Cluster ID**, **Workload name**, **Pod slot** (*CONTAINER*, *INIT_CONTAINER*, *NATIVE_SIDECAR*, *IMAGE_VOLUME*, or *EPHEMERAL_DEBUG*), plus the image digest and namespace from the form above | Keeps the inventory accurate for workloads whose running packages are tracked manually | Adds the running package entry to the **Runtime digest inventory** table |
 | 6 | **Console** tab → **Create vulnerability waiver** → **Create waiver** | **Image digest**, **Vulnerability identifier**, **Approved by**, **Reason**, and **Compensating controls** | Documents a temporary, approved risk exception with clear mitigations (automatically set to expire after 14 days) | Saves the waiver so teams have an auditable record of why a fix was briefly deferred |
@@ -38,7 +38,8 @@ flowchart TD
 
 - **Recording an inventory entry says a field is missing:** The **Record runtime inventory entry** form reuses the **Image digest** and **Namespace** typed into **Assess image admission** directly above it. Fill those two fields first before clicking **Record entry**.
 - **Waiver expires unexpectedly:** Waivers created from this screen last 14 days automatically. Before the deadline passes, rebuild the package with a fix or submit a renewed waiver with updated **Compensating controls**.
-- **Scanner shows Off in the top bar:** If *Self-hosted* or *Cloud GCP* reads *Off*, switch **Scanner mode** to *Default* when assessing an image, or ask your platform administrator to finish connecting that scanner.
+- **Scanner shows Off in the top bar or reports "image NOT scanned":** If *Self-hosted* or *Cloud GCP* reads *Off*, switch **Scanner mode** to *Default* when assessing an image, or ask your platform administrator to finish connecting that scanner. When a scanner cannot be reached, admission fails closed and reports *image NOT scanned, scanner unavailable (fail-closed)* so you never mistake an outage for a clean scan.
+- **Stale rescan skips an entry or row says "Not scanned yet":** The platform tracks each running package's image repository behind the scenes (tags dropped) so rescans check the actual image. Entries without a recorded repository are skipped during stale rescans, and entries with no completed scan yet display **Not scanned yet** in the **Scanned** column. (The repository name is stored on the backend record and is not shown as a separate column in the table yet.)
 
 ## Real-world example
 
