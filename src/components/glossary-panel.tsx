@@ -88,7 +88,7 @@ const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     term: "Activity log",
     definition:
-      "A permanent, tamper-proof timeline recording sensitive actions, approvals, and access changes.",
+      "An append-only, tamper-proof timeline recording sensitive actions, approvals, and access changes.",
     example: "Leaders and auditors check the activity log to confirm who approved a launch and when.",
     href: "/docs/features/platform-audit-trail",
     guideLabel: "Tamper-proof activity log",

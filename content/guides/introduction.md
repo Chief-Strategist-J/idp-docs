@@ -2,7 +2,7 @@
 title: Introduction
 summary: What this platform does, who it helps, and how to find your way around the manual.
 order: 1
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 
 # Welcome to the platform
@@ -91,6 +91,8 @@ You can also browse individual capability pages whenever you want more detail on
 ## Real screen preview
 
 ![Real Platform Portal home screen showing navigation categories and cluster view](/screenshots/portal-home.png)
+
+> Note: This screenshot was captured on 2026-12-28, before the 2027-01-01 portal navigation updates (such as the **Infrastructure → Connectors** vertical rail, consolidated **Observability** and **Clusters & Docker** hubs, and tabbed **Deployments** view).
 
 ## Detailed breakdown of the journey
 

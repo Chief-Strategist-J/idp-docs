@@ -56,7 +56,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     domain: "releasing",
     status: "ready",
     stage: "Steps 1–5",
-    summary: "Guides every new update from initial request through safety checks and live launch.",
+    summary: "Guides every new update from initial request through safety checks, change-approval decision records, and live launch.",
   },
   {
     id: "deployment-strategies",
@@ -88,7 +88,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     domain: "releasing",
     status: "ready",
     stage: "Step 1",
-    summary: "Connects team project spaces securely so approved updates flow in smoothly.",
+    summary: "Organizes repositories in a 6-tab vertical rail so approved updates flow in smoothly; connections live under Connectors → Git providers.",
   },
 
   // Traffic & connections
@@ -116,7 +116,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     domain: "hosting",
     status: "ready",
     stage: "Step 3",
-    summary: "Starts, updates, and keeps customer-facing applications neatly isolated per team.",
+    summary: "Starts, updates, and keeps customer-facing applications isolated per team, with per-node team CPU capacity limits and pinning.",
   },
   {
     id: "server-deployment",
@@ -124,7 +124,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     domain: "hosting",
     status: "active",
     stage: "Step 3",
-    summary: "Connects your own SSH servers, sets up Docker and a web server, handles HTTPS and DNS, and deploys or rolls back apps.",
+    summary: "Connects your own SSH servers with trust-gated discovery, setup, and logs, key rotation, app detail, top errors, server logs, HTTPS/DNS, and rollbacks.",
   },
   {
     id: "infrastructure-as-code",
@@ -132,7 +132,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     domain: "hosting",
     status: "ready",
     stage: "Step 3",
-    summary: "Creates and updates cloud foundations from reviewed, approved blueprints.",
+    summary: "Creates and updates cloud foundations from reviewed, approved blueprints, paired with the unified Connectors hub for cloud, SSH, monitoring, Git, and Docker.",
   },
   {
     id: "environment-management",
@@ -148,7 +148,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     domain: "hosting",
     status: "ready",
     stage: "Step 3",
-    summary: "Lets teams request approved cloud resources without waiting on manual tickets.",
+    summary: "Lets teams request approved cloud resources and vote on priority without manual tickets; choice lists are currently backend-only.",
   },
   {
     id: "autoscaling",
@@ -166,7 +166,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     domain: "safety",
     status: "ready",
     stage: "Step 1",
-    summary: "Ensures each person can only view or change the areas their role permits.",
+    summary: "Controls who can view or change each area with a custom roles matrix, two-person access requests, and guest extensions.",
   },
   {
     id: "identity-integration",
@@ -174,7 +174,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     domain: "safety",
     status: "ready",
     stage: "Step 1",
-    summary: "Verifies who is signing in and removes access promptly when someone leaves.",
+    summary: "Handles sign-in, members and invites, the org directory, the Keycloak admin connection, and offboarding when someone leaves.",
   },
   {
     id: "secrets-management",
@@ -214,7 +214,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     domain: "safety",
     status: "ready",
     stage: "Step 5",
-    summary: "Records sensitive changes and access events permanently for clear accountability.",
+    summary: "Unifies sensitive changes and identity audit events in one timeline with diffs, export, and a retention setting.",
   },
 
   // Health, recovery & cost
@@ -240,7 +240,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     domain: "reliability",
     status: "ready",
     stage: "Step 5",
-    summary: "Brings together activity timelines, performance trends, and alerts in one place.",
+    summary: "Brings together platform probes, server logs and agents, mesh views, trends, and alerts in a vertical rail; the overview card is not yet mounted.",
   },
   {
     id: "slo-management",
@@ -248,7 +248,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     domain: "reliability",
     status: "ready",
     stage: "Step 5",
-    summary: "Tracks uptime promises and pauses risky releases if quality dips below target.",
+    summary: "Tracks uptime promises using fixed-point error budgets, burn rates, release freezes, and scorecards.",
   },
   {
     id: "incident-management",
@@ -256,7 +256,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     domain: "reliability",
     status: "ready",
     stage: "Step 5",
-    summary: "Routes alerts to the right team, avoids duplicate noise, and tracks resolution.",
+    summary: "Routes alerts, reduces duplicate noise, tracks resolution, and manages on-call handoffs with read-back, confirm, accept, and escalation.",
   },
   {
     id: "health-checks",
@@ -264,7 +264,7 @@ export const PLATFORM_MODULES: PlatformModule[] = [
     domain: "reliability",
     status: "partial",
     stage: "Step 2",
-    summary: "Confirms both the platform and new updates are healthy before serving visitors.",
+    summary: "Confirms the platform and new updates are healthy before serving visitors, grouped under Observability → Health & Diagnostics → Platform probes.",
   },
   {
     id: "disaster-recovery",

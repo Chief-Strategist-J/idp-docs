@@ -200,7 +200,7 @@ export function SafetyCheckpointsDiagram() {
                 All checks pass
               </p>
               <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
-                The update moves smoothly to launch and every approval is logged permanently.
+                The update moves smoothly to launch and every approval is logged in the tamper-proof activity log.
               </p>
             </div>
           </div>
@@ -505,7 +505,7 @@ export function BeforeAfterDiagram() {
     },
     {
       title: "Full activity record",
-      detail: "One clear timeline shows every request, approval, launch, and rewind permanently.",
+      detail: "One clear timeline shows every request, approval, launch, and rewind in an append-only record.",
       icon: CheckCircle2,
     },
   ];

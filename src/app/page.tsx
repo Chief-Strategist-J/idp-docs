@@ -82,7 +82,7 @@ export default function HomePage() {
               {
                 title: "Visual portal tour",
                 description:
-                  "Browse all 60 verified, razor-sharp screenshots organized by task — connect, launch, secure, and monitor.",
+                  "Browse 60 screenshots organized by task — recapture pending for the 2027-01-01 layout.",
                 href: "/docs/guides/visual-tour",
                 cta: "Browse screenshots",
                 icon: Images,

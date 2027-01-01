@@ -2,7 +2,7 @@
 title: "Release Coordinator"
 summary: "Launch a service from source code or an existing image, follow the 4-stage build and rollout pipeline, inspect logs, and redeploy or roll back past releases."
 order: 1
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 
 # Release Coordinator
@@ -26,7 +26,7 @@ flowchart TD
 
 ## Step-by-step guide
 
-The screen is organized into three main tabs: **Deploy**, **Build & Run Process**, and **Run History**. Below those tabs is a separate **Application deployments** section for teams managing multi-environment application records and pending approvals.
+The screen is organized into three main tabs: **Deploy**, **Build & Run Process**, and **Run History**. Below those tabs is a separate **Application deployments** section for teams managing multi-environment application records, pending approvals, and change approval **Decision records**.
 
 | Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
 | --- | --- | --- | --- | --- |
@@ -92,6 +92,46 @@ Below the three tabs, the **Application deployments** section lets teams complet
 3. **3. Deploy:** Choose the **Environment**, enter image details, **Replicas**, **Strategy** (**Rolling** or **Recreate**), optional ports, CPU/memory, health checks, start command, reason, and (for Kubernetes) **Join the service mesh** and network fields, then click **Deploy**.
 4. **Pending approvals:** Any deployment waiting on review appears in the **Pending approvals** table above, where reviewers can click **Approve** or enter a **Reason for rejection** and click **Reject**.
 
+### Change approval decision records
+
+Between **Pending approvals** and **Application deployments**, the **Decision records** panel (`DecisionRecordsPanel`) provides quorum-based, immutable change approval records with a versioned audit trail. Active voters are pulled from the identity directory through `OrchestratorMemberDirectory` (`src/app/bridges/orchestrator__members.bridge.go`), which maps tenant subjects and display names (falling back to email) and fails closed if the directory is unavailable.
+
+#### Using Decision records in the portal
+
+1. Click **New record** to open **New change approval record**. Enter **Title** (required, up to 2,000 characters), **Change class** (required, up to 2,000 characters), optional **Change reference (optional)**, select one or more **Eligible voters** from the active tenant directory, set **Yes votes needed (of N voters)** (`1 <= quorum <= voter count`), and choose a future **Voting deadline** (entered in local time and sent as UTC). Click **Open voting**.
+2. Pick a record from the **Record** selector to inspect its status badge (**Voting open**, **Adoptable**, **Quorum not met**, or **Adopted**), **Vote snapshot** (tally of yes/no/abstain and each eligible voter's status and comment), and metadata.
+3. If you are an eligible voter and voting is still open (status `OPEN` and before `deadline`), enter **Your comment (required for No)** and click **Vote yes**, **Vote no**, or **Abstain**. Dissent (`NO`) requires a non-empty comment.
+4. Once `tally.yes >= quorum` while the record is still `OPEN`, the status becomes **Adoptable**. Enter a **Rationale**, choose a **Follow-up owner** (must be an eligible voter and still an active tenant member), and click **Record decision**.
+5. An **Adopted** record is immutable. To revise or overturn it, click **Reverse with a new version** to open a new version (`versionNo + 1`) linked via `supersedesId`.
+
+#### REST API endpoints
+
+All endpoints enforce tenant isolation via the verified principal and require `Idempotency-Key` on `POST` mutations:
+
+| Method & Path | Permission | Concurrency / Notes |
+| --- | --- | --- |
+| `GET /api/v1/decision-records` | `infrastructure:read` | Cursor-paginated list of tenant records with computed `tally`, `votingClosed`, and `viewerEligible`. |
+| `POST /api/v1/decision-records` | `infrastructure:write` | Creates an `OPEN` record (`201 Created`, `Location`, `ETag`). |
+| `GET /api/v1/decision-records/{id}` | `infrastructure:read` | Returns single record with `ETag`. |
+| `GET /api/v1/decision-record-members` | `infrastructure:read` | Cursor-paginated active tenant members from the identity directory. |
+| `POST /api/v1/decision-records/{id}/votes` | `infrastructure:read` | Requires `If-Match` version header; casts/updates an eligible voter's `YES`, `NO`, or `ABSTAIN` vote and returns the new `ETag`. |
+| `POST /api/v1/decision-records/{id}/adopt` | `infrastructure:execute` | Requires `If-Match` version header; adopts an `OPEN` record meeting quorum and returns the new `ETag`. |
+
+#### Database schema & RLS
+
+Migration `20270101170000_create_decision_records.up.sql` creates two tables with `ENABLE` and `FORCE ROW LEVEL SECURITY` (`tenant_id = NULLIF(current_setting('app.current_tenant_id', true), '')`) and `SELECT, INSERT, UPDATE` grants (no `DELETE`) for `svc_deployment_orchestrator`:
+
+- `deployment_orchestrator.decision_records` — PK `(tenant_id, id)`, unique self-FK `(tenant_id, supersedes_id)` (`ON DELETE RESTRICT`), `status IN ('OPEN', 'ADOPTED')`, `quorum > 0`, `version_no > 0`, `version > 0`, and a `CHECK` requiring `rationale`, `follow_up_owner_id`, `adopted_by`, and `adopted_at` when `ADOPTED`.
+- `deployment_orchestrator.decision_voters` — PK `(tenant_id, record_id, voter_id)`, FK to `decision_records` (`ON DELETE RESTRICT`), `choice IS NULL OR choice IN ('YES', 'NO', 'ABSTAIN')`, dissent `CHECK (choice IS DISTINCT FROM 'NO' OR comment <> '')`, and `char_length(comment) <= 2000`.
+- **Immutability triggers:** `do_decisions_immutable` blocks `UPDATE` and `DELETE` once `status = 'ADOPTED'`, and `do_decision_voters_immutable` blocks `INSERT`, `UPDATE`, and `DELETE` on votes belonging to an `ADOPTED` record.
+
+#### Key domain rules & caveats
+
+- **Fail-closed audit trail:** Every create, vote, and adopt records an audit entry before persisting; if the audit port is unavailable or fails, the mutation is refused.
+- **Single supersession:** Only an `ADOPTED` record can be superseded, and each adopted record can be superseded at most once.
+- **Adoption timing:** `AdoptDecision` verifies `status == 'OPEN'` and `tally.yes >= quorum`; it does not block adopting a record that already met quorum after its voting deadline passes.
+- **Voting permission scope:** `POST /api/v1/decision-records/{id}/votes` checks `infrastructure:read` at the router and enforces voter eligibility in domain rules, whereas adoption requires `infrastructure:execute`.
+
 ## Real-world example
 
 Priya's billing team needs to ship an invoice reminder update before the end of the month. On the Deploy tab, she confirms the readiness bar is green, selects the exact repository, branch, and commit, chooses a saved strategy plan, and clicks Deploy service. When the first test launch stops midway through the 4-stage pipeline, the Everything to fix summary highlights a missing setting in plain English—she corrects it, re-runs the launch, and watches the service go live with a clickable endpoint. A week later, another teammate uses Run History to compare versions and verify every release in one place.
@@ -143,7 +183,7 @@ Yes. Open Run History, find any finished release, and click Start / restart—or
 
 ## Current status
 
-**Ready to use** — Guided deployments, source and service discovery, server/CI/local build options, the 4-stage progress pipeline, detailed logs, redeploys, and rollbacks are active. Approval verification for the newer **Application deployments** sub-section is still being completed.
+**Ready to use** — Guided deployments, source and service discovery, server/CI/local build options, the 4-stage progress pipeline, detailed logs, redeploys, rollbacks, and quorum-based **Decision records** (with immutable adopted state and directory-backed voters) are active. Approval verification for the newer **Application deployments** sub-section is still being completed.
 
 ## Related guides
 

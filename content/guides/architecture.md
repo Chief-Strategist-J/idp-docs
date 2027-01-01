@@ -2,7 +2,7 @@
 title: How the platform fits together
 summary: A plain-English tour of the main building blocks behind the platform and how they cooperate.
 order: 2
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 
 # How the platform fits together
@@ -67,6 +67,8 @@ sequenceDiagram
 ## Real screen preview
 
 ![Real Platform Portal screen showing managed hosting and workspace navigation](/screenshots/portal-kubernetes-workload-provisioning.png)
+
+> Note: This screenshot was captured on 2026-12-28, before the 2027-01-01 vertical-rail and consolidated-hub navigation updates (**Infrastructure → Connectors**, **Observability**, **Deployments**, and **Clusters & Docker**).
 
 ## How each piece hands off to the next
 

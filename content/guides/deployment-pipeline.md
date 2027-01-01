@@ -2,7 +2,7 @@
 title: How a release goes live
 summary: Follow an update step by step, from the moment a team submits it to steady day-to-day operation.
 order: 3
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 
 # How a release goes live
@@ -38,6 +38,7 @@ Next, automated checkpoints inspect the update for known risks, missing approval
 Once safety checks pass, the platform prepares the destination workspace, starts the updated service, and guides customer traffic over smoothly using an automated workflow.
 
 - **Capabilities involved:** [Release coordinator](/docs/features/deployment-orchestrator), [Gradual rollout options](/docs/features/deployment-strategies), [Keeping live systems in sync](/docs/features/gitops-reconciliation), [Private service connections](/docs/features/mesh), [Directing customer traffic](/docs/features/routing), [Running live services](/docs/features/kubernetes-workload-provisioning), and [Direct server deployments](/docs/features/server-deployment) (when publishing to your own SSH server).
+- **Deployments tabs:** **Delivery → Deployments** groups releases into **Quick deploy**, **Manual deploy** (with **Decision records**), **Live & images**, and **SSH servers**.
 - **Cluster selection:** The deploy form includes a **Cluster** picker that preselects the platform's own cluster (other clusters are rejected by the backend). If your team needs a new cluster, **Create new cluster (Google Cloud)** opens a full-page form.
 - **Automatic route publishing:** When publishing a service host, approved app route and gateway changes are applied right away when no extra approval is required; changes still waiting for approval are left untouched.
 - **Promise:** While a gradual rollout is underway, conflicting manual edits are blocked so the transition stays calm and predictable.
@@ -61,6 +62,8 @@ After a release settles in, day-to-day stewardship takes over so teams can spot 
 ## Real screen preview
 
 ![Real Platform Portal Deployments screen showing Source, Build, and Target rollout steps](/screenshots/portal-deployment-orchestrator.png)
+
+> Note: This screenshot was captured on 2026-12-28, before the 2027-01-01 tabbed **Deployments** layout (**Quick deploy**, **Manual deploy**, **Live & images**, and **SSH servers**).
 
 ## Detailed decision table across all five stages
 

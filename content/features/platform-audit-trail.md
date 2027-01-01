@@ -1,72 +1,72 @@
 ---
 title: "Permanent activity log"
-summary: "Search and review the tamper-evident, append-only record of sensitive platform actions, filter by retention tier, and confirm personal data redaction."
+summary: "Review the unified tamper-evident audit timeline, filter by category or tier, inspect before/after changes, export CSV or JSON, and manage retention settings."
 order: 21
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 # Permanent activity log
 
-The **Audit trail** screen (under **Governance / Audit trail**) is your organization's permanent, uneditable record book. Every significant action—who did what, against which resource, when it happened, and whether it succeeded, failed, or was denied—is added to an immutable ledger so compliance teams, auditors, and incident responders always have trustworthy evidence.
+The **Audit trail** screen (under **Governance / Audit trail**) is the platform's unified, append-only record book. When mounted in the portal shell, it presents two tabs:
+
+- **Platform events** — the immutable ledger timeline with KPI counts, category pills, keyword/tier filters, before-and-after change diffs, raw event inspection, CSV/JSON export, and server-backed retention settings.
+- **Identity audit** — identity events moved out of the **Identity** screen so audit review lives in one place (backed by `GET /api/v1/identity/audit-logs`).
 
 ## How the flow works
 
 ```mermaid
 flowchart LR
-    A["Open Audit trail Console"] --> B["Load immutable ledger events"]
-    B --> C["Filter by keyword or Tier"]
-    C --> D["Inspect actor, action, target, and outcome"]
-    D --> E["Confirm redaction status and load more"]
+    A["Open Audit trail → Platform events"] --> B["Load ledger summary and timeline"]
+    B --> C["Filter by server category / Sensitive pill"]
+    C --> D["Refine loaded rows by keyword or Tier"]
+    D --> E["Expand Raw event or Load older"]
+    E --> F["Export CSV / JSON or set Retention"]
 ```
 
-## Step-by-step guide
+## Portal screen and step-by-step guide
 
-| Step | Screen / Tab / Action | Information you need | Why it is needed | What happens next |
+| Step | Screen / Control | What you provide | Why it is needed | What happens next |
 | --- | --- | --- | --- | --- |
-| 1 | **Console** tab → **Append-only ledger** → **Refresh** | Signed-in session | Fetches the newest permanent records and confirms the ledger is marked *Immutable* | Updates the **Events loaded** badge and refreshes the table below |
-| 2 | **Console** tab → **Audit events** → **Filter events** | Keyword such as an actor name, action verb, resource, event type, or outcome (*success*, *failure*, or *denied*) | Quickly narrows a long activity history to the exact person or change you are investigating | Filters the currently loaded records instantly |
-| 3 | **Console** tab → **Audit events** → **Tier** | *All tiers*, *Tier 0*, or *Tier 1* | Focuses your review on the most critical retention tier when preparing audits or checking sensitive actions | Shows only events matching the selected retention tier |
-| 4 | **Console** tab → **Audit events** table | No extra input needed | Lets you inspect **Type**, **Tier**, **Actor**, **Action**, **Target**, **Outcome** (green *success*, red *failure*, orange *denied*), **Personally Identifiable Information Redacted** (*Redacted* or *Clean*), and **Time** | Gives a clear, tamper-evident timeline ready for review |
-| 5 | **Console** tab → **Load more** | Click if visible below the table | Retrieves older pages of audit history beyond the initial batch | Appends additional historical events to the table |
-| 6 | **Settings** tab → **Retention** → **Audit record retention period** | Minimum retention period agreed by your organization | Records how long audit history should remain searchable for compliance | Saved in this browser only |
-| 7 | **History** tab | Signed-in session | Shows the live **Audit events** count and raw summary directly from the platform | Confirms the ledger is answering normally |
+| 1 | **Summary KPI cards** | Automatic on load or **Refresh** | Shows **Loaded events** (immutable stream), **Tier 0 critical**, **Denied / Failed**, and **PII redacted** counts for loaded events | Updates immediately whenever events refresh or older pages load |
+| 2 | **Category & Sensitive pills** | Click **All**, a category (*Members*, *Roles*, *Security*, *Deployments*, *Infrastructure*, *Connectors*, *Billing*, *Workspace*), or **Sensitive** *(shown only when count > 0)* | Filters **on the server** via `GET /api/v1/audit/events` and resets the cursor | Shows matching event counts from `GET /api/v1/audit/summary` and reloads the timeline |
+| 3 | **Filter events** & **Tier** | Keyword (actor, verb, resource, event type, outcome) and **Tier** (*All tiers*, *Tier 0*, *Tier 1*) | Quickly narrows the events **currently loaded in your browser** | Filters the visible timeline rows without calling the server |
+| 4 | **Audit timeline** (`AuditTimeline`) | Expand **Raw event** on any row | Groups events by day (*Today*, *Yesterday*, or date) with category icon, actor name, action verb, target, inline **before → after** diff badges, **Sensitive** / outcome / **Tier** / **Redacted** badges | Reveals the full raw JSON record when expanded |
+| 5 | **Load older** | Click below the timeline if visible | Fetches the next keyset page using `nextCursor` | Appends older historical events |
+| 6 | **Export CSV** / **Export JSON** *(+ **Export next file**)* | Click desired format | Downloads matching events, newest first, as `audit-events.csv` or `audit-events.json` | If results exceed `api.page.max_limit`, `X-Next-Cursor` is returned and **Export next file** appears for the next chunk |
+| 7 | **Retention setting** disclosure | **Keep audit events for (days)** (integer ≥ 1) → save | Persists your tenant's retention setting in Postgres (`PUT /api/v1/audit/retention`) with optimistic concurrency | Writes a `retention_changed` audit event and increments `retentionVersion` |
+| 8 | **Identity audit** tab | No extra input needed; click **Refresh** to reload | Reviews identity-specific events (issuers, mappings, users, sessions, offboarding, member settings) | Shows **Event**, **Actor**, **Target**, **Detail**, and **Time** from `GET /api/v1/identity/audit-logs` |
+
+## REST API endpoints
+
+The audit router fails closed with `503` if RBAC middleware is absent. `PUT /api/v1/audit/retention` also returns `503` if idempotency middleware is absent. All queries use a **closed schema**: unknown or repeated query parameters return `400`.
+
+| Method & path | Guard | Allowed query params / headers | Behavior |
+| --- | --- | --- | --- |
+| `GET /api/v1/audit/events` | `audit:read` | `limit`, `cursor`, `category`, `sensitive=true`, `order=asc\|desc` | Keyset-paginated events; `Cache-Control: no-store`. Over-max `limit` returns `400` (never silently capped). Cursor must match sort key. |
+| `GET /api/v1/audit/summary` | `audit:read` | None (any query param returns `400`) | Returns `total`, `sensitive`, `categories`, `retentionDays` (`null` if unset), and `retentionVersion` (also sent as `ETag`; `0` when unset). |
+| `GET /api/v1/audit/export` | `audit:read` | `format=csv\|json` *(required)*, `cursor`, `category`, `sensitive=true` | Downloads filtered events newest first up to `api.page.max_limit`. Returns `X-Next-Cursor` when more rows remain. CSV prefixes formula-leading cells (`=`, `+`, `-`, `@`, `\t`, `\r`) with `'`. |
+| `PUT /api/v1/audit/retention` | `audit:update` | `Idempotency-Key` and `If-Match` *(required)*; strict body `{"retentionDays": <int >= 1>}` | Persists tenant retention period and records a `retention_changed` event; returns updated `ETag`. Stale version returns `412`. |
+
+## Database table and Row-Level Security
+
+| Migration | Table | Key constraints & RLS |
+| --- | --- | --- |
+| `20270101180000` | `platform_audit_trail.retention_settings` | PK `(tenant_id)`, **no default row** per tenant; `retention_days >= 1`; `version >= 1`; `ENABLE` + `FORCE ROW LEVEL SECURITY` for `svc_platform_audit_trail` on `app.current_tenant_id`; `REVOKE ALL FROM PUBLIC`; `GRANT SELECT, INSERT, UPDATE` only |
+
+## Key domain rules & honest gaps
+
+- **Immutable ledger & redaction:** Events are CloudEvents-style records (`id` UUIDv7, `type` matching `<feature>.audit.<verb_past>.v<n>`, `tier` `0` or `1`, `outcome.status` in `success` / `failure` / `denied`) redacted before storage (`[REDACTED_PII]` marker) and returned as stored. No user can edit or delete entries.
+- **Sensitive event gating:** Sensitive events are hidden from `events`, `summary` counts, and `export` unless the caller holds `audit:read-sensitive` (checked via `RBACMiddleware.Allows()`).
+- **Retention setting vs automatic purge:** `PUT /api/v1/audit/retention` persists each tenant's chosen `retention_days` value and audits the change (`retention_changed`), **but automatic deletion/archival of expired ledger rows is not implemented by this router or migration**; records remain append-only.
+- **Permission naming mismatch:** `platform-audit-trail` guards `/api/v1/audit/*` with `audit:read` and `audit:update` (plus `audit:read-sensitive`), whereas `identity-integration` guards `/api/v1/identity/audit-logs` with `audit-logs:read`, and the RBAC custom role catalog includes `audit-logs:read` and `audit:read-sensitive` rather than `audit:read` / `audit:update`.
+- **Client-side vs server-side filters:** The category pills and **Sensitive** pill query the server. The **Filter events** keyword box and **Tier** dropdown only filter events already loaded in your browser—click **Load older** first when searching older history.
 
 ## Common mistakes & troubleshooting
 
-- **Cannot find an older event with the filter box:** **Filter events** searches only the events currently loaded in your browser. Click **Load more** at the bottom of the table to bring in older records before filtering again.
-- **Trying to edit or delete a mistaken entry:** Records in the **Append-only ledger** are permanently immutable by design—no user can alter or remove them. If an action was taken in error, perform the corrective action and both entries will remain visible for accountability.
-- **Empty table after opening the page:** Make sure you are signed in and click **Refresh**. If no events appear, no auditable actions have been recorded for your organization yet.
-
-## Real-world example
-
-During a yearly customer security questionnaire, compliance analyst Devon needed proof of every sensitive permission change from the previous quarter. He opened **Audit trail**, clicked **Load more** to bring in older history, filtered to **Tier 0** and the service name, and immediately verified actor names, timestamps, and outcomes. Seeing the personal-data redaction column clearly marked gave the customer's auditor confidence without exposing private user details.
-
-## What happens if something pauses or needs review?
-
-```mermaid
-flowchart TD
-    A["Review permanent audit event"] --> B{"Found in currently loaded page?"}
-    B -->|"No"| C["Click Load more for older history"]
-    C --> A
-    B -->|"Yes"| D{"Outcome shows failure or denied?"}
-    D -->|"No"| E["Keep as normal evidence record"]
-    D -->|"Yes"| F{"Expected mistake or suspicious activity?"}
-    F -->|"Expected mistake"| G["Perform corrective action as new entry"]
-    F -->|"Suspicious"| H["Escalate timeline to security review"]
-    G --> I["Original and new entries remain permanent"]
-    H --> I
-```
-
-## Frequently asked questions
-
-**Can an administrator edit or delete an entry if someone made a typo or mistake?**
-No. Every entry in the append-only ledger is permanent and tamper-evident so auditors can trust the history. If a mistake happened, perform the corrective action and both records will remain visible in order.
-
-**What does the Personally Identifiable Information Redacted column tell me?**
-It confirms whether sensitive personal details were stripped from the log entry before storage. That allows reviewers to investigate who took an action without accidentally viewing private customer data.
-
-**Why did my keyword search miss a change I know happened last month?**
-The filter box only searches entries already loaded on your screen. Click **Load more** below the table to bring older history into view, then enter your keyword again.
+- **Cannot find an older event with the keyword box:** **Filter events** and **Tier** only scan loaded rows. Click **Load older** to fetch earlier pages, or select a server-side category pill first.
+- **Export does not contain the entire history in one file:** Each export call returns at most `api.page.max_limit` events. When **Export next file** appears (from the `X-Next-Cursor` response header), click it to download the next chunk.
+- **Retention save fails with precondition error:** Another admin updated the retention setting since you loaded the page. Click **Refresh** and save again.
+- **Trying to edit or delete a mistaken entry:** The ledger is permanently append-only. Perform the corrective action so both the original and corrective entries remain visible.
 
 ## Real Platform Portal screen
 
@@ -76,7 +76,7 @@ The filter box only searches entries already loaded on your screen. Click **Load
 
 ## Current status
 
-Ready to use. Viewing, filtering by keyword or tier, checking personal data redaction badges, and paging through immutable audit events are live on the **Console** tab. The **Audit record retention period** field on the **Settings** tab is currently saved in your browser only.
+Live on **Governance → Audit trail**: unified **Platform events** and **Identity audit** tabs, KPI summary cards, server-side category and sensitive filtering (gated by `audit:read-sensitive`), timeline view with before/after diffs and raw JSON expansion, cursor pagination (**Load older**), formula-safe CSV/JSON export with continuation cursor, and server-backed per-tenant retention settings.
 
 ## Related guides
 

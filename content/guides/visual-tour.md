@@ -2,14 +2,14 @@
 title: Visual tour & screenshots
 summary: Real screenshots of the actual Platform Portal screens organized across the end-to-end journey.
 order: 6
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 
 # Platform Portal visual tour
 
 Every screenshot on this page comes directly from the **real Platform Portal** that teams use every day — dark green theme, live navigation categories, and step-by-step action consoles.
 
-> Note: These screens were captured in signed-out preview mode so no private customer or team data is exposed. Once signed in, live service details and history appear inside each console. Since these captures were taken, add and edit forms and deployment run details moved to full pages with a back arrow instead of pop-up dialogs, and the **Deploy** tab gained a **Cluster** picker preselecting the platform's own cluster.
+> Note: These screens were captured in signed-out preview mode so no private customer or team data is exposed. Since these captures were taken, the portal reorganized major workflows into **vertical-rail hubs** (**Connectors**, **Observability**, **Deployments**, and **Source control**), moved add/edit forms and deployment run details to full pages with a back arrow, and preselected the platform's own cluster on the **Deploy** tab.
 
 ## End-to-end portal journey
 
@@ -43,10 +43,22 @@ flowchart TD
 
 | Your goal | Real screens to open | How they help |
 | --- | --- | --- |
-| **I want to connect a project** | Overview home screen, Source control, Service directory, Starter blueprints, One-click resource setup | Link your team's project workspace, pick an approved starting pattern, register ownership, and request basic resources |
-| **I want to launch an update** | Deployments, Gradual rollout options, Syncing approved state, Environments, Infrastructure blueprints, Managed workloads, Service mesh, Traffic routing | Choose the right workspace, roll updates out smoothly, keep live plans aligned, and guide customer traffic safely |
-| **I want to check safety** | Policies and safety rules, Package safety checks, Team permissions, Sign-in and identity, Encrypted vault, Operating rules, Permanent activity log | Confirm who has access, review automated rule checks, keep passwords locked away, and verify complete approval history |
-| **I want to watch live health** | Live visibility, Reliability goals, Automatic capacity scaling, Automated rollback, Outage response, Readiness checks, Backup and recovery, Spending tracking | Spot slowdowns early, keep steady capacity, step back safely if needed, prepare backups, and track team budgets |
+| **I want to connect a project** | Overview home screen, **Infrastructure → Connectors**, **Source control**, Service directory, Starter blueprints, One-click resource setup | Link cloud accounts, HTTP services, SSH servers, monitoring sources, **Git providers**, and **Docker hosts** in **Connectors**; manage repos on **Source control**'s 6-tab vertical rail |
+| **I want to launch an update** | **Delivery → Deployments** (**Quick deploy**, **Manual deploy**, **Live & images**, **SSH servers**), **Decision records**, Gradual rollout options, Syncing approved state, Environments, Infrastructure blueprints, Managed workloads, Service mesh, Traffic routing | Choose a cluster or trusted SSH server, roll updates out smoothly, log governance **Decision records**, and guide customer traffic safely |
+| **I want to check safety** | Policies and safety rules, Package safety checks, Team permissions (**Access requests**, **Guest extensions**, role matrix), Sign-in and identity (**Members**, **Org directory**, **Offboarding**), Encrypted vault, Operating rules, Permanent activity log (**Audit timeline**) | Confirm who has access, review temporary guest extensions and access requests, handle offboarding transfers, and inspect chronological audit events |
+| **I want to watch live health** | **Observability** (**Logs**, **Compare**, **Explore**, **Signals**, **Monitoring**, **Health & Diagnostics** / **Platform probes**, **Dashboards & Alerts**, **Servers & Agents**, **Mesh**), Reliability goals, **Clusters & Docker** (**Capacity**), **On-call handoff**, Automated rollback, Outage response, Backup and recovery, Spending tracking | Spot slowdowns early, inspect SSH-copied **Server logs** and **Top errors**, track cluster capacity, run **On-call handoff**, and manage team budgets |
+
+## Portal hubs added after the screenshots
+
+| Hub / Area | Vertical-rail or inner tabs shipped in code |
+| --- | --- |
+| **Infrastructure → Connectors** | **Cloud & HTTP**, **SSH servers** (includes **Rotate SSH key** and trust-gated onboarding checkboxes: **See what is running**, **Collect logs**, **Set up for deployments**), **Monitoring sources**, **Git providers**, and **Docker hosts**. |
+| **Observability** | **Logs**, **Compare**, **Explore**, **Signals**, **Monitoring**, **Health & Diagnostics** (with **Platform probes**), **Dashboards & Alerts**, **Servers & Agents** (**Discovery & Apps** with **Application detail** and **Top errors**, **Host monitoring plans**, **Server logs**, **Agents & Collectors**, **Jobs & Audit**), and **Mesh**. *(Note: `ServiceStatusCard` and `/api/v1/observability/views` exist in code/API but are not yet mounted in the portal UI.)* |
+| **Delivery → Deployments** | **Quick deploy**, **Manual deploy** (includes **Decision records**), **Live & images**, and **SSH servers**. |
+| **Source control** | **Overview & Connections** (links to **Connectors → Git providers**), **Repositories & Branches**, **Commits & Diff Inspector**, **CI/CD Actions Explorer**, **Local Git Console**, and **Webhooks & DLQ**. |
+| **Clusters & Docker** | **Kubernetes Cluster** and **Docker Hosts**, including the **Capacity** tab. |
+| **IAM, RBAC & Audit** | **Identity integration**: **Members**, **Org directory**, **Offboarding**; **Role-based access control**: **Access requests**, **Guest extensions**, role matrix; **Platform audit trail**: **Audit timeline** view, **Platform events**, and **Keep audit events for (days)**. |
+| **Governance, Incidents & Provisioning** | **Decision records** (in **Deployments**), **On-call handoff** (in **Incident management**), and **Priority voting** (in **Self-service provisioning**). |
 
 ## Overview & entry screen
 
@@ -118,7 +130,7 @@ The home view displays all platform categories on the left sidebar, quick setup 
 
 ### Server deployments *(screenshot pending)*
 
-Open **Infrastructure → Server deployments** (or manage server connections inside **Connectors**) to register SSH hosts, confirm fingerprints, install Docker and a web server, manage DNS and HTTPS certificates, and deploy or roll back apps. Read the full guide in [Direct server deployments](/docs/features/server-deployment). A portal screenshot for this newly added screen has not been captured yet.
+Server management is split across its three natural homes: connect and configure SSH hosts under **Infrastructure → Connectors → SSH servers** (including trust-gated **See what is running**, **Collect logs**, and **Set up for deployments** options plus **Rotate SSH key**), deploy and roll back apps under **Delivery → Deployments → SSH servers**, and inspect **Discovery & Apps** (with expandable **Application detail** and **Top errors**), **Host monitoring plans**, **Server logs**, **Agents & Collectors**, and **Jobs & Audit** under **Observability → Servers & Agents**. Read the full guide in [Direct server deployments](/docs/features/server-deployment). Portal screenshots for these reorganized screens have not been captured yet.
 
 ## 4. Safety & access
 
@@ -172,7 +184,9 @@ Open **Infrastructure → Server deployments** (or manage server connections ins
 
 ![Real Platform Portal Incidents screen](/screenshots/portal-incident-management.png)
 
-### Readiness checks
+### Readiness checks *(moved to Observability)*
+
+Platform readiness checks (**Liveness** and **Readiness**) now live inside **Observability → Health & Diagnostics → Platform probes**.
 
 ![Real Platform Portal Health checks screen](/screenshots/portal-health-checks.png)
 

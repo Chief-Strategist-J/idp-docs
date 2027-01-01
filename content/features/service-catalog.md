@@ -2,7 +2,7 @@
 title: "Service Directory"
 summary: "Register every service with an owner, manage custom web addresses and domain records, and link verified domains to your entry points."
 order: 13
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 # Service Directory
@@ -92,7 +92,7 @@ Use a shared team email or group address rather than a single person's inbox. Th
 
 ## Current status
 
-Ready to use. Service registration, custom web addresses, ownership verification, gateway linking, and record management are live in the **Console** tab. The **Owner required** option on the **Settings** tab is currently stored in your browser only.
+Ready to use. Service registration, custom web addresses, ownership verification, gateway linking, and record management are live in the **Console** tab. The backend also exposes `ListServicesByOwner` and `ReassignServiceOwner` (`service-catalog.ownership.service.go`) to support member offboarding handover checks in **Identity**. The **Owner required** option on the **Settings** tab is currently stored in your browser only.
 
 ## Related guides
 
